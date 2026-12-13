@@ -28,7 +28,9 @@ SUBTYPE_TO_CATEGORY。编纂约定：
 
 import json
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timezone
+from http.client import HTTPException
+from math import isfinite
 
 # ---------------------------------------------------------------------------
 # 分类体系
@@ -422,17 +424,18 @@ def filter_events(events, start=None, end=None, categories=None, provinces=None)
     :param events: 事件列表（load_events() 或 usgs_history() 的返回值）
     :param start: 起始日期 "YYYY-MM-DD"（含），None 表示不限
     :param end: 结束日期 "YYYY-MM-DD"（含），None 表示不限
-    :param categories: 大类列表（如 ["气象灾害", "地质灾害"]），None 表示不限
+    :param categories: 大类列表（如 ["气象灾害", "地质灾害"]），None 表示不限，空列表表示不选
     :param provinces: 省份列表（如 ["四川", "云南"]），None 表示不限
     :return: 过滤后的事件列表
     """
     result = []
     for e in events:
-        if start and e.get("date", "") < start:
+        day = (e.get("date") or "")[:10]
+        if start and day < start:
             continue
-        if end and e.get("date", "") > end:
+        if end and day > end:
             continue
-        if categories and e.get("category") not in categories:
+        if categories is not None and e.get("category") not in categories:
             continue
         if provinces and e.get("province") not in provinces:
             continue
@@ -459,7 +462,25 @@ def aggregate_by_province(events) -> dict:
     return agg
 
 
-def usgs_history(start: str, end: str, min_mag: float = 5.0) -> list:
+def history_events(period, compare_period=None, categories=None, merge_usgs=False):
+    """按相同来源、类别取两窗并集。交叠部分只加载一次，分窗统计时各计一次。"""
+    windows = sorted([period, compare_period]) if compare_period else [period]
+    if any(start > end for start, end in windows):
+        raise ValueError("时间窗的起始日期不能晚于结束日期。")
+    if len(windows) == 2 and windows[0][1] >= windows[1][0]:
+        windows = [(windows[0][0], max(windows[0][1], windows[1][1]))]
+
+    local = load_events()
+    events = []
+    for start, end in windows:
+        events.extend(filter_events(local, start, end, categories=categories))
+        if merge_usgs and (categories is None or "地质灾害" in categories):
+            # 单窗请求失败时由页面整体回退，避免只给另一个窗口补充地震。
+            events.extend(usgs_history(start, end, min_mag=5.0, raise_on_error=True))
+    return events
+
+
+def usgs_history(start: str, end: str, min_mag: float = 5.0, *, raise_on_error=False) -> list:
     """从 USGS 地震目录获取中国及周边区域的历史地震（实时接口）。
 
     查询范围为 lat 15-55 / lon 70-140（覆盖中国陆域及周边），返回结构
@@ -470,29 +491,46 @@ def usgs_history(start: str, end: str, min_mag: float = 5.0) -> list:
     :param start: 起始日期 "YYYY-MM-DD"
     :param end: 结束日期 "YYYY-MM-DD"
     :param min_mag: 最小震级，默认 5.0
-    :return: 事件 dict 列表；网络异常或超时（15s）时返回空列表
+    :param raise_on_error: 请求失败时抛出 ConnectionError，便于双窗使用相同数据源
+    :return: 事件 dict 列表，按 UTC 日期含首尾两天。默认网络异常时返回空列表
     """
     url = (
         "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson"
-        f"&starttime={start}&endtime={end}"
+        f"&starttime={start}T00:00:00Z&endtime={end}T23:59:59.999Z"
         "&minlatitude=15&maxlatitude=55&minlongitude=70&maxlongitude=140"
         f"&minmagnitude={min_mag}"
     )
     try:
         with urllib.request.urlopen(url, timeout=15) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-    except Exception:
+        if not isinstance(data, dict) or not isinstance(data.get("features"), list):
+            raise ValueError("USGS 缺少事件列表")
+    except (OSError, ValueError, HTTPException) as exc:
+        if raise_on_error:
+            raise ConnectionError("USGS 历史地震目录不可用") from exc
         return []
 
     result = []
-    for feat in data.get("features", []):
-        props = feat.get("properties") or {}
-        coords = (feat.get("geometry") or {}).get("coordinates") or [0.0, 0.0, 0.0]
-        mag = props.get("mag") or 0.0
-        ts_ms = props.get("time")
-        date = ""
-        if ts_ms:
-            date = datetime.utcfromtimestamp(ts_ms / 1000.0).strftime("%Y-%m-%d")
+    seen = set()
+    for feat in data["features"]:
+        try:
+            props = feat["properties"]
+            lon, lat = map(float, feat["geometry"]["coordinates"][:2])
+            mag = float(props["mag"])
+            ts_ms = props["time"]
+            date = datetime.fromtimestamp(ts_ms / 1000, tz=timezone.utc).date().isoformat()
+        except (KeyError, TypeError, ValueError, OverflowError, OSError):
+            continue
+        if not (start <= date <= end and isfinite(mag) and mag >= min_mag
+                and 15 <= lat <= 55 and 70 <= lon <= 140):
+            continue
+        event_id = feat.get("id")
+        if not isinstance(event_id, str) or not event_id:
+            event_id = None
+        key = event_id or f"{ts_ms}:{lon}:{lat}:{mag}"
+        if key in seen:
+            continue
+        seen.add(key)
         if mag >= 7.5:
             severity = 4
         elif mag >= 6.5:
@@ -503,15 +541,16 @@ def usgs_history(start: str, end: str, min_mag: float = 5.0) -> list:
             severity = 1
         place = props.get("place") or ""
         result.append({
-            "id": f"usgs-{feat.get('id', '')}",
+            "id": f"usgs-{key}",
             "name": f"M{mag:.1f}地震 {place}".strip(),
             "category": "地质灾害",
             "subtype": "地震",
             "date": date,
-            "lat": coords[1],
-            "lon": coords[0],
+            "lat": lat,
+            "lon": lon,
             "province": "",
             "severity": severity,
             "source": "USGS地震目录",
+            "source_url": f"https://earthquake.usgs.gov/earthquakes/eventpage/{event_id}" if event_id else "",
         })
     return result

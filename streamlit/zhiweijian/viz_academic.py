@@ -54,7 +54,7 @@ from matplotlib.colors import BoundaryNorm, Normalize
 
 import streamlit as st
 
-from disaster_history import CATEGORIES, aggregate_by_province, filter_events, load_events
+from disaster_history import CATEGORIES, filter_events, load_events
 
 # --------------------------------------------------------------------------
 # 配置项
@@ -343,45 +343,24 @@ def _assign_province(lon: float, lat: float, prov_index: list, fwd) -> str:
 
 
 # --------------------------------------------------------------------------
-# disaster_history 调用封装（防御式，兼容多种可能签名）
+# 历史事件统计
 # --------------------------------------------------------------------------
 def _parse_date(v) -> str:
     s = str(v or "")[:10]
     return s if len(s) == 10 and s[4] == "-" else ""
 
 
-def _safe_filter(events: list[dict], period: tuple[str, str] | None) -> list[dict]:
-    """优先调用 filter_events(events, period)，失败则退回手工按 date 过滤。"""
-    if period is None:
-        return list(events)
-    try:
-        res = filter_events(events, period)
-        if isinstance(res, list):
-            return res
-    except TypeError:
-        try:
-            res = filter_events(events, period[0], period[1])
-            if isinstance(res, list):
-                return res
-        except Exception:
-            pass
-    except Exception:
-        pass
-    lo, hi = str(period[0])[:10], str(period[1])[:10]
-    return [e for e in events if lo <= _parse_date(e.get("date")) <= hi]
-
-
 def _safe_agg(events: list[dict]) -> dict:
-    """优先调用 aggregate_by_province(events)；异常或结构不符时手工按省计数。"""
-    try:
-        res = aggregate_by_province(events)
-        if isinstance(res, dict) and all(
-            isinstance(v, (int, float)) for v in res.values()
-        ):
-            return {str(k): float(v) for k, v in res.items()}
-    except Exception:
-        pass
-    return {k: float(v) for k, v in Counter(_norm_prov(e.get("province")) for e in events).items() if k}
+    """同一省份的简称和全称合并计数；无法归省的事件不参与分省图。"""
+    names = (_norm_prov(e.get("province")) for e in events)
+    return Counter(name for name in names if name)
+
+
+def _province_differences(events, period, compare_period):
+    """保留仅在一窗出现的省份，以及两窗都有记录但差值为零的省份。"""
+    counts = _safe_agg(filter_events(events, *period))
+    counts.subtract(_safe_agg(filter_events(events, *compare_period)))
+    return dict(counts)
 
 
 def _ensure_province(events: list[dict], geom: dict) -> list[dict]:
@@ -658,24 +637,16 @@ def _fig1(events, geom, category):
 def _fig2(events, geom, period, compare_period):
     _apply_rc()
     main = geom["main"]
-    ev1 = _safe_filter(events, period)
-    ev2 = _safe_filter(events, compare_period)
-    c1, c2 = _safe_agg(ev1), _safe_agg(ev2)
-
-    names = {**c1, **c2}
-    diffs = {k: float(c1.get(k, 0.0)) - float(c2.get(k, 0.0)) for k in names}
-    nz = np.array([v for v in diffs.values() if v != 0.0])
-    if nz.size >= 5:
-        # 分位数断点 colorbar
-        qs = np.unique(np.quantile(nz, [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0]))
-        if qs.size < 3:
-            qs = np.array([nz.min(), 0.0, nz.max()])
-        norm = BoundaryNorm(qs, ncolors=256, clip=True)
-    elif diffs:
-        vmax = max(abs(v) for v in diffs.values()) or 1.0
-        norm = Normalize(vmin=-vmax, vmax=vmax)
+    diffs = _province_differences(events, period, compare_period)
+    nz = np.array([abs(v) for v in diffs.values() if v])
+    if nz.size >= 5 and nz.min() != nz.max():
+        # 断点放在整数之间，保证 ±1 等幅异色，只有 0 落在中性区间。
+        cuts = np.floor(np.quantile(nz, [0, 0.5, 0.8, 1.0]))
+        qs = np.unique(np.r_[0, cuts]) + 0.5
+        norm = BoundaryNorm(np.r_[-qs[::-1], qs], ncolors=256, clip=True)
     else:
-        norm = Normalize(vmin=-1, vmax=1)
+        vmax = nz.max() if nz.size else 1
+        norm = Normalize(vmin=-vmax, vmax=vmax)
     cmap = plt.get_cmap("RdBu_r")
 
     fig = plt.figure(figsize=(8.6, 9.0), facecolor="white")
@@ -692,7 +663,7 @@ def _fig2(events, geom, period, compare_period):
                  fontsize=12, fontweight="bold", loc="left", pad=6)
     _hcolorbar(fig, cmap, norm, "差值（事件次数；蓝=减少，红=增加）",
                [0.22, 0.115, 0.56, 0.022])
-    fig.text(0.06, 0.065, "注：斜线填充表示该时间范围内无事件记录的省份。",
+    fig.text(0.06, 0.065, "注：斜线填充表示两个时间窗内均无事件记录的省份。",
              fontsize=8, color="0.35")
     _add_attrib(fig, geom["attrib"], y=0.015)
     return fig
@@ -742,23 +713,27 @@ def _fig3(events):
     axb.tick_params(labelsize=8)
 
     # (c) 各类别 severity 分布小提琴图
-    datasets, used = [], []
-    for cn in ordered_cats:
+    datasets, positions = [], []
+    for pos, cn in enumerate(ordered_cats, 1):
         arr = np.array([float(e.get("severity")) for e in events
                         if _norm_prov(str(e.get("category") or "")) == cn
                         and e.get("severity") is not None], dtype=float)
-        if arr.size == 0:
-            arr = np.array([np.nan])
-        datasets.append(arr)
-        used.append(cat_norm_map[cn])
-    vp = axc.violinplot([d[np.isfinite(d)] if np.isfinite(d).any() else np.array([np.nan])
-                         for d in datasets], showmeans=True, showmedians=False)
-    for body in vp["bodies"]:
-        body.set_facecolor("#d1495b")
-        body.set_alpha(0.55)
-        body.set_edgecolor("0.2")
-    axc.set_xticks(range(1, len(used) + 1))
-    axc.set_xticklabels(used, rotation=30, ha="right", fontsize=8)
+        arr = arr[np.isfinite(arr)]
+        if arr.size and arr.min() == arr.max():
+            axc.scatter(pos, arr[0], color="#d1495b")
+        elif arr.size:
+            datasets.append(arr)
+            positions.append(pos)
+    if datasets:
+        vp = axc.violinplot(datasets, positions=positions, showmeans=True, showmedians=False)
+        for body in vp["bodies"]:
+            body.set_facecolor("#d1495b")
+            body.set_alpha(0.55)
+            body.set_edgecolor("0.2")
+    axc.set_xticks(range(1, len(CATEGORIES) + 1))
+    axc.set_xticklabels(CATEGORIES, rotation=30, ha="right", fontsize=8)
+    axc.set_ylim(0.8, 4.2)
+    axc.set_yticks([1, 2, 3, 4])
     axc.set_ylabel("severity（1-4）")
     axc.set_title("severity 分布（按类别）", fontsize=11, loc="left")
 
@@ -773,47 +748,42 @@ def _fig3(events):
 # 主入口
 # --------------------------------------------------------------------------
 def render_academic_figures(
-    events: list[dict],
+    events: list[dict] | None,
     period: tuple[str, str] | None = None,
     compare_period: tuple[str, str] | None = None,
 ) -> None:
-    """在 Streamlit 页面渲染学术期刊风格组图（图1/图2/图3）。"""
+    """从两窗的事件并集绘图。图1和图3只用主窗，图2按各窗独立计数。"""
     _apply_rc()
 
-    # events 为空时支持内部加载
-    if not events:
-        try:
-            events = load_events()
-        except Exception:
-            events = []
+    if events is None:
+        events = load_events()
     if not events:
         st.info("暂无事件数据，无法绘制学术图表。")
         return
-
-    if period is not None:
-        window_events = _safe_filter(events, period)
-    else:
-        window_events = list(events)
 
     pack = load_provinces()
     st.subheader("学术期刊风格组图")
 
     if pack:
         geom = _prep_geometry(pack)
-        window_events = _ensure_province(window_events, geom)
+        events = _ensure_province(events, geom)
+    window_events = filter_events(events, *period) if period else events
+    if not window_events:
+        st.info("主窗暂无事件记录。")
 
+    if pack:
         # 图1：a/b 面板（b 为单选类别）
-        category = st.radio("图1(b) 灾害类别", list(CATEGORIES), horizontal=True,
-                            index=0)
-        st.caption(f"时间窗：{period[0]} ~ {period[1]}" if period else "时间窗：全部数据")
-        fig1 = _fig1(window_events, geom, category)
-        st.pyplot(fig1)
-        plt.close(fig1)
+        if window_events:
+            present = [cat for cat in CATEGORIES if any(e["category"] == cat for e in window_events)]
+            category = st.radio("图1(b) 灾害类别", present, horizontal=True)
+            st.caption(f"时间窗：{period[0]} ~ {period[1]}" if period else "时间窗：全部数据")
+            fig1 = _fig1(window_events, geom, category)
+            st.pyplot(fig1)
+            plt.close(fig1)
 
         # 图2：差值图（仅在提供 compare_period 时绘制）
         if compare_period is not None and period is not None:
-            ev_all = _ensure_province(events, geom)
-            fig2 = _fig2(ev_all, geom, period, compare_period)
+            fig2 = _fig2(events, geom, period, compare_period)
             st.pyplot(fig2)
             plt.close(fig2)
         elif compare_period is not None:
@@ -825,6 +795,7 @@ def render_academic_figures(
         )
 
     # 图3：统计面板（不依赖边界数据）
-    fig3 = _fig3(window_events)
-    st.pyplot(fig3)
-    plt.close(fig3)
+    if window_events:
+        fig3 = _fig3(window_events)
+        st.pyplot(fig3)
+        plt.close(fig3)

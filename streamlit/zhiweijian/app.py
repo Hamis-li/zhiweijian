@@ -65,9 +65,6 @@ st.markdown(_SCI_CSS, unsafe_allow_html=True)
 if dark_mode:
     st.markdown(_DARK_CSS, unsafe_allow_html=True)
 
-# 在线数据集（USGS + NHC/IBTrACS + 隐患点；缓存 10 分钟）
-dataset = data_online.build_dataset(min_mag=4.5)
-
 # 自动刷新（在线大屏）：到点整页重拉数据
 if "last_refresh" not in st.session_state:
     st.session_state["last_refresh"] = datetime.now()
@@ -90,6 +87,9 @@ def tab_map():
     st.title("在线态势地图")
     st.caption("一张地图统一承载：实时状态（在线地震/天气）+ 历史数据（台风轨迹/隐患点）")
 
+    dataset = data_online.build_dataset(min_mag=4.5)
+    if dataset["fetched_at"] is None:
+        st.warning("USGS 周报暂不可用，地震和隐患点图层暂无数据。")
     eq = dataset["earthquakes"]
     ty = dataset["typhoon_tracks"]
     spots = dataset["risk_spots"]
@@ -176,11 +176,7 @@ def tab_map():
     # 图层开关面板
     if layers:
         folium.LayerControl(collapsed=True).add_to(m)
-
-    m.fit_bounds([[min([c["lat"] for c in eq] + [s["lat"] for s in spots]) - 5,
-                   min([c["lon"] for c in eq] + [s["lon"] for s in spots]) - 5],
-                  [max([c["lat"] for c in eq] + [s["lat"] for s in spots]) + 5,
-                   max([c["lon"] for c in eq] + [s["lon"] for s in spots]) + 5]])
+        m.fit_bounds(m.get_bounds(), padding=(20, 20), max_zoom=8)
     st_folium(m, height=560)
 
 
@@ -197,7 +193,11 @@ def tab_search_viz():
     min_mag = c3.slider("最小震级", 0.0, 10.0, 4.5, 0.5)
 
     # 在线清洗 + 过滤 + 整合 + 复盘升级（每案例 enrich：过程线/动因/可迁移/证据分级/叙事/三层视角）
-    rows = [e for e in dataset["earthquakes"] if (e.get("magnitude") or 0) >= min_mag]
+    dataset = data_online.usgs_dataset(min_mag)
+    if dataset["fetched_at"] is None:
+        st.warning("USGS 周报暂不可用，请稍后重试。")
+        return
+    rows = dataset["earthquakes"]
     if kw:
         k = kw.lower()
         rows = [e for e in rows if k in json.dumps(e, ensure_ascii=False).lower()]
@@ -261,7 +261,7 @@ def tab_search_viz():
             st.markdown("**震级分布**")
             # 修复(2026-10-30)：原 groupby(...)[...].count() 的 index 名与 Series 名
             # 均为"震级"，reset_index 冲突(ValueError)；改用 size() 并重命名，区间转字符串
-            hist = (df.groupby(pd.cut(df["震级"], bins=[0, 4, 5, 6, 8, 12]), observed=False)
+            hist = (df.groupby(pd.cut(df["震级"], bins=[0, 4, 5, 6, 8, 12], include_lowest=True), observed=False)
                       .size().rename("次数").reset_index())
             hist["震级"] = hist["震级"].astype(str)
             st.altair_chart(
@@ -282,8 +282,8 @@ def tab_search_viz():
             st.caption(f"数据源：USGS (online) · 抓取于 {dataset['fetched_at']} · 无本地缓存文件")
         with t3:
             st.markdown("点击案例查看 **过程线 → 动因 → 可迁移经验 + 证据强度**：")
-            sel = st.selectbox("选择案例", [r["title"] for r in rows], index=0)
-            c = next(r for r in rows if r["title"] == sel)
+            c = st.selectbox("选择案例", rows,
+                             format_func=lambda e: f"{e['title']} · {e['date']} · {e['id']}")
             col_a, col_b = st.columns([1, 1])
             with col_a:
                 st.markdown(f"**事件过程线**（{len(c.get('process', []))} 步）")
@@ -383,40 +383,53 @@ def tab_academic():
 
     try:
         from viz_academic import render_academic_figures
-        from disaster_history import load_events, filter_events, usgs_history, CATEGORIES
+        from disaster_history import CATEGORIES, filter_events, history_events
     except Exception as e:
         st.warning(f"灾害数据可视化依赖未就绪（{e}）：需 matplotlib 环境（requirements 已含）")
         return
 
     c1, c2, c3 = st.columns([1, 1, 2])
-    d1 = c1.date_input("时间窗 起", value=pd.Timestamp("2009-01-01").date())
-    d2 = c2.date_input("时间窗 止", value=pd.Timestamp("2026-12-31").date())
+    # 两窗共享可选日期范围，避免各控件按各自默认日期限制前后十年。
+    date_limits = {"min_value": datetime(1900, 1, 1).date(), "max_value": datetime(2100, 12, 31).date()}
+    d1 = c1.date_input("时间窗 起", value=pd.Timestamp("2009-01-01").date(), **date_limits)
+    d2 = c2.date_input("时间窗 止", value=pd.Timestamp("2026-12-31").date(), **date_limits)
     cats = c3.multiselect("灾害大类（五大类）", CATEGORIES, default=CATEGORIES)
 
     with st.expander("对比时间窗（生成差值图，可选）", expanded=False):
         use_cmp = st.toggle("启用差值图（RdBu_r：蓝=减少 红=增加）", value=False)
         cc1, cc2 = st.columns(2)
-        e1 = cc1.date_input("对比窗 起", value=pd.Timestamp("2015-01-01").date(), disabled=not use_cmp)
-        e2 = cc2.date_input("对比窗 止", value=pd.Timestamp("2019-12-31").date(), disabled=not use_cmp)
+        e1 = cc1.date_input("对比窗 起", value=pd.Timestamp("2015-01-01").date(), disabled=not use_cmp, **date_limits)
+        e2 = cc2.date_input("对比窗 止", value=pd.Timestamp("2019-12-31").date(), disabled=not use_cmp, **date_limits)
 
-    merge_usgs = st.toggle("并入 USGS 历史地震（在线补充）", value=False)
+    merge_usgs = st.toggle("并入 USGS 历史地震（在线补充）", value=False,
+                           disabled="地质灾害" not in cats)
 
     period = (str(d1), str(d2))
-    events = filter_events(load_events(), start=period[0], end=period[1],
-                           categories=cats or None)
-    if merge_usgs:
-        events = events + usgs_history(period[0], period[1], min_mag=5.0)
-
     compare_period = (str(e1), str(e2)) if use_cmp else None
+    if d1 > d2 or (use_cmp and e1 > e2):
+        st.warning("起始日期不能晚于结束日期，请检查时间窗。")
+        return
+    try:
+        all_events = history_events(period, compare_period, categories=cats, merge_usgs=merge_usgs)
+    except ConnectionError:
+        st.warning("USGS 历史地震目录暂不可用，本次所有时间窗均仅统计编纂事件。")
+        all_events = history_events(period, compare_period, categories=cats)
+    else:
+        if merge_usgs and "地质灾害" in cats:
+            st.caption("USGS 补充范围为中国及周边 M≥5 地震，按 UTC 日期筛选。"
+                       "编纂记录与 USGS 记录分别计数，可能涉及同一事件。")
 
+    events = filter_events(all_events, *period)
+    if compare_period:
+        n_compare = len(filter_events(all_events, *compare_period))
+        st.caption(f"下方指标和来源清单仅含主窗。差值图用主窗减去对比窗（{n_compare} 条记录）。")
     k1, k2, k3 = st.columns(3)
     provs = {e.get("province", "") for e in events if e.get("province")}
     k1.metric("事件总数", len(events))
-    k2.metric("覆盖省级行政区", len(provs))
+    k2.metric("已注明省份数", len(provs))
     k3.metric("涉及大类数", len({e.get("category") for e in events}))
 
-    # viz 模块约定：compare_period 提供即自动追加差值图（对比窗事件由模块内部重算）
-    render_academic_figures(events, period=period, compare_period=compare_period)
+    render_academic_figures(all_events, period=period, compare_period=compare_period)
 
     st.caption("底图：GS(2020)4619 号标准地图（本地优先）/ 阿里 DataV GeoAtlas（云端兜底），底图无修改 · "
                "色带：YlOrRd 顺序 / RdBu_r 发散 · 制图要素：南海诸岛 inset、九段线、指北针、比例尺")
@@ -425,12 +438,12 @@ def tab_academic():
     with st.expander("📑 数据来源清单（含可点击原始链接）", expanded=False):
         src_rows = [{"日期": e["date"], "事件": e["name"], "大类": e["category"],
                      "子类": e["subtype"], "来源": e.get("source", ""),
-                     "原始链接": e.get("source_url", "—")}
+                     "原始链接": e.get("source_url") or "—"}
                     for e in events if e.get("source")]
         if src_rows:
             st.dataframe(pd.DataFrame(src_rows), width="stretch", hide_index=True)
             n_url = sum(1 for r in src_rows if r["原始链接"] != "—")
-            st.caption(f"当前筛选 {len(src_rows)} 条，全部附来源链接。"
+            st.caption(f"当前筛选 {len(src_rows)} 条，其中 {n_url} 条附来源链接。"
                        "2026-10-28 新增条目为事件专属官方通报页；早期编纂条目链接指向来源机构权威栏目页"
                        "（应急管理部历年《全国自然灾害基本情况》/中国地震台网历史地震查询/中央气象台台风网/"
                        "自然资源部《中国海洋灾害公报》等，可检索对应年份资料），非事件专属页。")
