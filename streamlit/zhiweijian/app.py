@@ -8,7 +8,7 @@
       ③ 应急方案模块 ④ 实时天气仪表盘
 """
 import json
-from datetime import datetime, timezone
+from datetime import datetime
 
 import streamlit as st
 import folium
@@ -65,20 +65,6 @@ st.markdown(_SCI_CSS, unsafe_allow_html=True)
 if dark_mode:
     st.markdown(_DARK_CSS, unsafe_allow_html=True)
 
-# 自动刷新（在线大屏）：到点整页重拉数据
-if "last_refresh" not in st.session_state:
-    st.session_state["last_refresh"] = datetime.now()
-auto_on = st.sidebar.toggle("自动实时刷新（预警大屏）", value=True)
-interval = st.sidebar.select_slider("刷新间隔（秒）", options=[30, 60, 120, 300],
-                                   value=60, disabled=not auto_on)
-if auto_on:
-    import streamlit.components.v1 as _components
-    _components.html(
-        f"<script>setTimeout(function(){{window.location.reload();}}),{int(interval)*1000});</script>",
-        height=0)
-    st.sidebar.caption(f"⏱ 每 {int(interval)}s 自动刷新 · 上次 {st.session_state['last_refresh'].strftime('%H:%M:%S')}")
-st.session_state["last_refresh"] = datetime.now()
-
 
 # =====================================================================
 # ① 在线态势地图（统一承载：实时地震 + 台风历史轨迹 + 隐患点 + 实时天气点）
@@ -87,16 +73,19 @@ def tab_map():
     st.title("在线态势地图")
     st.caption("一张地图统一承载：实时状态（在线地震/天气）+ 历史数据（台风轨迹/隐患点）")
 
-    dataset = data_online.build_dataset(min_mag=4.5)
-    if dataset["fetched_at"] is None:
+    show_eq = st.toggle("显示实时地震（USGS）", value=True, key="m_eq")
+    show_ty = st.toggle("显示台风历史轨迹", value=True, key="m_ty")
+    show_rs = st.toggle("显示隐患点", value=True, key="m_rs")
+    dataset = data_online.build_dataset(min_mag=4.5, include_usgs=show_eq or show_rs,
+                                        include_typhoons=show_ty)
+    if show_ty:
+        st.caption(f"台风轨迹来源：{dataset['typhoon_source']}")
+    if (show_eq or show_rs) and dataset["fetched_at"] is None:
         st.warning("USGS 周报暂不可用，地震和隐患点图层暂无数据。")
+        st.button("重试 USGS 周报", key="map_retry")
     eq = dataset["earthquakes"]
     ty = dataset["typhoon_tracks"]
     spots = dataset["risk_spots"]
-
-    show_eq = st.toggle("显示实时地震（USGS）", value=True, key="m_eq")
-    show_ty = st.toggle(f"显示台风历史轨迹（{dataset['typhoon_source']}）", value=True, key="m_ty")
-    show_rs = st.toggle("显示隐患点", value=True, key="m_rs")
 
     dark = st.session_state.get("dark_mode", False)
     if dark:
@@ -177,7 +166,7 @@ def tab_map():
     if layers:
         folium.LayerControl(collapsed=True).add_to(m)
         m.fit_bounds(m.get_bounds(), padding=(20, 20), max_zoom=8)
-    st_folium(m, height=560)
+    st_folium(m, height=560, returned_objects=[])
 
 
 # =====================================================================
@@ -188,7 +177,7 @@ def tab_search_viz():
     st.caption("在线拉取 → 关键词过滤 → 在线清洗/标准化 → 图表/表格/仪表盘 呈现（全在线，无本地存储）")
 
     c1, c2, c3 = st.columns([2, 1, 1])
-    kw = c1.text_input("在线搜索关键词", placeholder="如：Japan / Beijing / M / Tsunami", value="")
+    kw = c1.text_input("在线搜索关键词", placeholder="如：Japan / Beijing / M / Tsunami", value="").strip()
     geo = c2.selectbox("区域", ["全部", "中国大陆", "沿海", "日本", "东南亚"], index=0)
     min_mag = c3.slider("最小震级", 0.0, 10.0, 4.5, 0.5)
 
@@ -196,6 +185,7 @@ def tab_search_viz():
     dataset = data_online.usgs_dataset(min_mag)
     if dataset["fetched_at"] is None:
         st.warning("USGS 周报暂不可用，请稍后重试。")
+        st.button("重试 USGS 周报", key="search_retry")
         return
     rows = dataset["earthquakes"]
     if kw:
@@ -340,15 +330,17 @@ def tab_weather():
     st.title("实时天气仪表盘（在线）")
     st.caption("在线地理编码 + Open-Meteo 实时拉取（温度/风速/降水/湿度）· 无本地存储")
 
-    city = st.text_input("城市（在线搜索）", value="北京")
-    coord = data_online.geocode_online(city.strip())
-    if coord:
-        lat, lon, name = coord[0], coord[1], coord[2]
-    else:
-        lat, lon, name = 39.9, 116.4, city
-        st.warning("在线地理编码未命中，使用默认坐标 (39.9, 116.4)")
+    city = st.text_input("城市（在线搜索）", value="北京").strip()
+    if len(city) < 2:
+        st.info("请输入至少两个字符的城市名。")
+        return
+    coord = data_online.geocode_online(city)
+    if not coord:
+        st.warning("未能定位该城市，请检查城市名或稍后重试。")
+        st.button("重试定位")
+        return
 
-    w = data_online.fetch_weather(lat, lon, name)
+    w = data_online.fetch_weather(*coord)
     if w.get("available"):
         k1, k2, k3, k4 = st.columns(4)
         k1.metric("温度", f"{w['temperature_2m']} °C")
@@ -371,6 +363,7 @@ def tab_weather():
             width="stretch")
     else:
         st.warning(f"在线天气获取失败：{w.get('error')}")
+        st.button("重试天气")
 
 
 # =====================================================================
@@ -455,13 +448,17 @@ def tab_academic():
 tab = st.sidebar.radio("模块",
                        ["🔍 在线搜索·可视化", "📊 灾害数据可视化", "🗺 在线态势地图", "🧭 应急方案模块", "⚡ 实时天气仪表盘"],
                        index=0)
-if tab.startswith("🔍"):
-    tab_search_viz()
-elif tab.startswith("📊"):
+if tab.startswith("📊"):
     tab_academic()
-elif tab.startswith("🗺"):
-    tab_map()
 elif tab.startswith("🧭"):
     tab_plan()
 else:
-    tab_weather()
+    # 仅当前在线视图注册定时刷新，保留筛选条件。历史记录和应急方案页不启动计时器。
+    render = {"🔍": tab_search_viz, "🗺": tab_map, "⚡": tab_weather}[tab[0]]
+    auto_on = st.sidebar.toggle("自动刷新当前视图", value=True, key="auto_refresh")
+    interval = st.sidebar.select_slider("刷新间隔（秒）", options=[30, 60, 120, 300],
+                                        value=60, disabled=not auto_on)
+    if auto_on:
+        st.sidebar.caption(f"每 {interval} 秒刷新视图。在线数据缓存 10 分钟。")
+        render = st.fragment(run_every=interval)(render)
+    render()

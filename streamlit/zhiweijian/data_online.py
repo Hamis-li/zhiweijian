@@ -98,28 +98,60 @@ def fetch_usgs(min_mag: float = 4.5) -> List[dict]:
 # ---------------------------------------------------------------------------
 # Open-Meteo 天气（在线）
 # ---------------------------------------------------------------------------
-@st.cache_data(ttl=600)
-def geocode_online(city: str) -> Optional[tuple]:
-    """城市名 → (lat, lon)，在线地理编码。"""
+@st.cache_data(ttl=600, max_entries=256)
+def _geocode(city: str) -> tuple:
     q = urllib.parse.urlencode({"name": city, "count": 1, "language": "zh"})
-    d = _http_json(f"https://geocoding-api.open-meteo.com/v1/search/?{q}")
-    if d and d.get("results"):
+    d = _http_json(f"https://geocoding-api.open-meteo.com/v1/search?{q}")
+    try:
         r = d["results"][0]
-        return (r["latitude"], r["longitude"], r.get("name", city))
-    return None
+        lat, lon = float(r["latitude"]), float(r["longitude"])
+    except (IndexError, KeyError, TypeError, ValueError, OverflowError) as exc:
+        raise ConnectionError("城市坐标不可用") from exc
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        raise ConnectionError("城市坐标超出范围")
+    return lat, lon, r.get("name") or city
 
 
-@st.cache_data(ttl=600, show_spinner="拉取 Open-Meteo 实时天气…")
-def fetch_weather(lat: float, lon: float, city: str = "") -> dict:
+def geocode_online(city: str) -> Optional[tuple]:
+    """查询城市坐标。只缓存有效结果，失败后允许立即重试。"""
+    city = city.strip()
+    if len(city) < 2:
+        return None
+    try:
+        return _geocode(city)
+    except ConnectionError:
+        return None
+
+
+@st.cache_data(ttl=600, max_entries=256, show_spinner="拉取 Open-Meteo 实时天气…")
+def _current_weather(lat: float, lon: float) -> dict:
     q = urllib.parse.urlencode({
         "latitude": lat, "longitude": lon,
         "current": "temperature_2m,wind_speed_10m,wind_direction_10m,precipitation,relative_humidity_2m",
-        "timezone": "auto",
+        "timezone": "auto", "wind_speed_unit": "ms",
+        "temperature_unit": "celsius", "precipitation_unit": "mm",
     })
     d = _http_json(f"https://api.open-meteo.com/v1/forecast?{q}")
-    if not d:
-        return {"available": False, "city": city, "error": "Open-Meteo 不可达（在线）"}
-    cur = d.get("current", {})
+    cur = d.get("current") if isinstance(d, dict) else None
+    if not isinstance(cur, dict) or not cur.get("time"):
+        raise ConnectionError("Open-Meteo 当前天气暂不可用")
+    units = d.get("current_units", {})
+    expected = {"temperature_2m": "°C", "wind_speed_10m": "m/s",
+                "precipitation": "mm", "relative_humidity_2m": "%"}
+    for key, unit in expected.items():
+        if not isinstance(units, dict) or units.get(key, unit) != unit:
+            raise ConnectionError("Open-Meteo 天气单位与请求不符")
+        value = cur.get(key)
+        if type(value) not in (float, int) or not isfinite(value):
+            raise ConnectionError("Open-Meteo 当前天气数据不完整")
+    return cur
+
+
+def fetch_weather(lat: float, lon: float, city: str = "") -> dict:
+    try:
+        cur = _current_weather(lat, lon)
+    except ConnectionError as exc:
+        return {"available": False, "city": city, "error": str(exc)}
     return {
         "available": True,
         "city": city or f"({lat:.2f},{lon:.2f})",
@@ -202,6 +234,8 @@ def fetch_typhoon_tracks_online() -> List[dict]:
         try:
             name, seq = parts[4], parts[1]
             ts, lat, lon = parts[6], float(parts[10]), float(parts[11])
+            if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+                continue
             key = f"{seq}{name}"
             seen.setdefault(key, {"id": key, "name": name, "points": []})
             seen[key]["points"].append([ts, lat, lon])
@@ -245,13 +279,15 @@ _TY_BUILTIN = [
 ]
 
 
-def build_dataset(min_mag: float = 4.5) -> dict:
+def build_dataset(min_mag: float = 4.5, *, include_usgs=True, include_typhoons=True) -> dict:
     """组装在线数据集：USGS 地震 + NHC 台风（在线，不可达时用内置 IBTrACS 回退）+ 隐患点。
     全部在线内存态，无本地文件存储。"""
-    dataset = usgs_dataset(min_mag)
-    ty = fetch_typhoon_tracks_online()
-    ty_src = "NHC (online)"
-    if not ty:
+    dataset = usgs_dataset(min_mag) if include_usgs else {
+        "earthquakes": [], "fetched_at": None, "count": 0,
+    }
+    ty = fetch_typhoon_tracks_online() if include_typhoons else []
+    ty_src = "NHC (online)" if include_typhoons else None
+    if include_typhoons and not ty:
         ty = _TY_BUILTIN
         ty_src = "IBTrACS (内置坐标序列)"
     return {
