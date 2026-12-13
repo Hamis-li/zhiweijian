@@ -61,8 +61,8 @@ def list_rules() -> list[dict]:
 
 @router.get("/monitor/live", response_class=StreamingResponse)
 async def live_feed() -> StreamingResponse:
-    """SSE 实时跳动：每 1.5s 推送一次指标随机游走 + 触发预警。"""
-    return StreamingResponse(live.sse_stream(), media_type="text/event-stream")
+    """每两秒通过 SSE 推送一帧模拟监测指标和预警。"""
+    return StreamingResponse(live.live_stream(), media_type="text/event-stream")
 
 
 # --------------------------- 风险识别 ---------------------------

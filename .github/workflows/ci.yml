@@ -30,7 +30,11 @@ jobs:
           python -m py_compile streamlit/zhiweijian/data_online.py
           echo "all modules compile OK"
 
-      - name: 后端 FastAPI 依赖自检（可选）
+      - name: Streamlit 离线回归测试
+        run: python -m unittest discover -s streamlit/zhiweijian -v
+
+      - name: 后端启动、案例检索和模拟事件流测试
+        working-directory: backend
         run: |
-          pip install fastapi uvicorn "pydantic>=2"
-          python -c "import sys; sys.path.insert(0,'backend'); from app.main import app; print('FastAPI OK:', app.title)"
+          python -m pip install -r requirements.txt
+          python -m unittest discover -s tests -v
