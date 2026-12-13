@@ -6,6 +6,7 @@
 - 台风轨迹：NHC/NWS 在线端点（可达时用，不可达则该图层自动隐藏）
 """
 from datetime import datetime, timezone
+from math import isfinite
 from typing import List, Optional
 import json
 import urllib.request, urllib.parse, io
@@ -41,24 +42,33 @@ def _http_text(url: str, timeout: int = 15) -> Optional[str]:
 # USGS 地震（在线）
 # ---------------------------------------------------------------------------
 @st.cache_data(ttl=600, show_spinner="拉取 USGS 实时地震…")
-def fetch_usgs(min_mag: float = 4.5) -> List[dict]:
+def _usgs_week() -> tuple[List[dict], str]:
+    """缓存同一份周报，搜索和地图在本地分别筛选震级。"""
     url = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson"
     data = _http_json(url)
-    if not data:
-        return []
+    if not isinstance(data, dict) or not isinstance(data.get("features"), list):
+        # 抛出异常避免把网络故障当成无地震的有效周报缓存十分钟。
+        raise ConnectionError("USGS 周报不可用")
     out: List[dict] = []
-    for f in data.get("features", []):
-        p = f.get("properties", {})
-        g = f.get("geometry", {})
-        c = g.get("coordinates", [0, 0, 0])
-        lat, lon = c[1], c[0]
-        mag = p.get("mag") or 0
-        if mag < min_mag:
+    seen_ids = set()
+    for f in data["features"]:
+        try:
+            p = f["properties"]
+            lon, lat = map(float, f["geometry"]["coordinates"][:2])
+            mag = float(p["mag"])
+            dt = datetime.fromtimestamp(p["time"] / 1000, tz=timezone.utc)
+        except (KeyError, TypeError, ValueError, OverflowError, OSError):
             continue
-        ts = p.get("time", 0)
-        dt = datetime.fromtimestamp(ts / 1000, tz=timezone.utc) if ts else datetime.now(timezone.utc)
+        if not (-90 <= lat <= 90 and -180 <= lon <= 180 and isfinite(mag)):
+            continue
+        event_id = f.get("id")
+        if not isinstance(event_id, str) or not event_id:
+            event_id = f"{p['time']}:{lon}:{lat}:{mag}"
+        if event_id in seen_ids:
+            continue
+        seen_ids.add(event_id)
         out.append({
-            "id": f.get("id", p.get("title")),
+            "id": event_id,
             "category": "地震",
             "title": f"M{mag} · {(p.get('place') or '')}"[:42],
             "date": dt.strftime("%Y-%m-%d %H:%M UTC"),
@@ -68,7 +78,21 @@ def fetch_usgs(min_mag: float = 4.5) -> List[dict]:
             "desc": p.get("title", ""),
             "region": p.get("place", ""),
         })
-    return out
+    return out, datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+
+
+def usgs_dataset(min_mag: float = 4.5) -> dict:
+    """返回筛选后的周报和实际抓取时间，抓取失败时用 None 标记时间。"""
+    try:
+        events, fetched_at = _usgs_week()
+    except ConnectionError:
+        events, fetched_at = [], None
+    eq = [e for e in events if e["magnitude"] >= min_mag]
+    return {"earthquakes": eq, "fetched_at": fetched_at, "count": len(eq)}
+
+
+def fetch_usgs(min_mag: float = 4.5) -> List[dict]:
+    return usgs_dataset(min_mag)["earthquakes"]
 
 
 # ---------------------------------------------------------------------------
@@ -118,7 +142,10 @@ def clean_unify(raw_cases: List[dict]) -> List[dict]:
     seen = set()
     for c in raw_cases:
         try:
-            key = (c.get("category"), c.get("date"), round(c.get("lat", 0), 2), round(c.get("lon", 0), 2))
+            if c.get("id"):
+                key = (c.get("category"), c.get("source"), c["id"])
+            else:
+                key = (c.get("category"), c.get("date"), round(c.get("lat", 0), 2), round(c.get("lon", 0), 2))
             if key in seen:
                 continue
             seen.add(key)
@@ -160,6 +187,7 @@ def integrate_dataset(eq: List[dict], typhoon_tracks: List[dict]) -> dict:
 # ---------------------------------------------------------------------------
 # 台风轨迹（NHC ATCF 在线；不可达则返回空，地图自动隐藏该图层）
 # ---------------------------------------------------------------------------
+@st.cache_data(ttl=600, show_spinner="拉取台风轨迹…")
 def fetch_typhoon_tracks_online() -> List[dict]:
     """在线拉取 NHC ATCF 文本，解析为轨迹。失败返回 []。"""
     raw = _http_text("https://www.nhc.noaa.gov/atcf/v5/fndp/ALLNATIVES.txt")
@@ -217,23 +245,20 @@ _TY_BUILTIN = [
 ]
 
 
-@st.cache_data(ttl=600, show_spinner="组装在线数据集…")
 def build_dataset(min_mag: float = 4.5) -> dict:
     """组装在线数据集：USGS 地震 + NHC 台风（在线，不可达时用内置 IBTrACS 回退）+ 隐患点。
     全部在线内存态，无本地文件存储。"""
-    eq = fetch_usgs(min_mag)
+    dataset = usgs_dataset(min_mag)
     ty = fetch_typhoon_tracks_online()
     ty_src = "NHC (online)"
     if not ty:
         ty = _TY_BUILTIN
         ty_src = "IBTrACS (内置坐标序列)"
     return {
-        "earthquakes": eq,
+        **dataset,
         "typhoon_tracks": ty,
         "typhoon_source": ty_src,
-        "risk_spots": fetch_risk_spots(eq),
-        "fetched_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
-        "count": len(eq),
+        "risk_spots": fetch_risk_spots(dataset["earthquakes"]),
     }
 
 

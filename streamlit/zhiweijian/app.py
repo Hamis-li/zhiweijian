@@ -65,9 +65,6 @@ st.markdown(_SCI_CSS, unsafe_allow_html=True)
 if dark_mode:
     st.markdown(_DARK_CSS, unsafe_allow_html=True)
 
-# 在线数据集（USGS + NHC/IBTrACS + 隐患点；缓存 10 分钟）
-dataset = data_online.build_dataset(min_mag=4.5)
-
 # 自动刷新（在线大屏）：到点整页重拉数据
 if "last_refresh" not in st.session_state:
     st.session_state["last_refresh"] = datetime.now()
@@ -90,6 +87,9 @@ def tab_map():
     st.title("在线态势地图")
     st.caption("一张地图统一承载：实时状态（在线地震/天气）+ 历史数据（台风轨迹/隐患点）")
 
+    dataset = data_online.build_dataset(min_mag=4.5)
+    if dataset["fetched_at"] is None:
+        st.warning("USGS 周报暂不可用，地震和隐患点图层暂无数据。")
     eq = dataset["earthquakes"]
     ty = dataset["typhoon_tracks"]
     spots = dataset["risk_spots"]
@@ -176,11 +176,7 @@ def tab_map():
     # 图层开关面板
     if layers:
         folium.LayerControl(collapsed=True).add_to(m)
-
-    m.fit_bounds([[min([c["lat"] for c in eq] + [s["lat"] for s in spots]) - 5,
-                   min([c["lon"] for c in eq] + [s["lon"] for s in spots]) - 5],
-                  [max([c["lat"] for c in eq] + [s["lat"] for s in spots]) + 5,
-                   max([c["lon"] for c in eq] + [s["lon"] for s in spots]) + 5]])
+        m.fit_bounds(m.get_bounds(), padding=(20, 20), max_zoom=8)
     st_folium(m, height=560)
 
 
@@ -197,7 +193,11 @@ def tab_search_viz():
     min_mag = c3.slider("最小震级", 0.0, 10.0, 4.5, 0.5)
 
     # 在线清洗 + 过滤 + 整合 + 复盘升级（每案例 enrich：过程线/动因/可迁移/证据分级/叙事/三层视角）
-    rows = [e for e in dataset["earthquakes"] if (e.get("magnitude") or 0) >= min_mag]
+    dataset = data_online.usgs_dataset(min_mag)
+    if dataset["fetched_at"] is None:
+        st.warning("USGS 周报暂不可用，请稍后重试。")
+        return
+    rows = dataset["earthquakes"]
     if kw:
         k = kw.lower()
         rows = [e for e in rows if k in json.dumps(e, ensure_ascii=False).lower()]
@@ -261,7 +261,7 @@ def tab_search_viz():
             st.markdown("**震级分布**")
             # 修复(2026-10-30)：原 groupby(...)[...].count() 的 index 名与 Series 名
             # 均为"震级"，reset_index 冲突(ValueError)；改用 size() 并重命名，区间转字符串
-            hist = (df.groupby(pd.cut(df["震级"], bins=[0, 4, 5, 6, 8, 12]), observed=False)
+            hist = (df.groupby(pd.cut(df["震级"], bins=[0, 4, 5, 6, 8, 12], include_lowest=True), observed=False)
                       .size().rename("次数").reset_index())
             hist["震级"] = hist["震级"].astype(str)
             st.altair_chart(
@@ -282,8 +282,8 @@ def tab_search_viz():
             st.caption(f"数据源：USGS (online) · 抓取于 {dataset['fetched_at']} · 无本地缓存文件")
         with t3:
             st.markdown("点击案例查看 **过程线 → 动因 → 可迁移经验 + 证据强度**：")
-            sel = st.selectbox("选择案例", [r["title"] for r in rows], index=0)
-            c = next(r for r in rows if r["title"] == sel)
+            c = st.selectbox("选择案例", rows,
+                             format_func=lambda e: f"{e['title']} · {e['date']} · {e['id']}")
             col_a, col_b = st.columns([1, 1])
             with col_a:
                 st.markdown(f"**事件过程线**（{len(c.get('process', []))} 步）")
