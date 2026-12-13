@@ -1,9 +1,4 @@
-# Streamlit Cloud / 本地 streamlit run 的统一配置
-# 放在 streamlit/zhiweijian/ 下，与 app.py 同级
-[general]
-name = "知危鉴 · 灾害风险预警与案例复盘"
-logoTitle = "知危鉴"
-email = ""
+# 在入口文件所在目录运行时读取。云端使用仓库根目录中的配置。
 
 [server]
 headless = true

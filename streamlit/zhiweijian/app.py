@@ -1,12 +1,4 @@
-"""知危鉴 · 灾害风险预警与案例复盘平台（Streamlit · 纯在线版）
-
-入口：streamlit run app.py
-
-架构：纯在线 —— 数据全部来自在线 API（USGS 地震 / Open-Meteo 天气 / NHC 台风），
-无本地文件存储、无本地计算兜底。链路：在线搜索 → 在线清洗整合 → 在线可视化。
-模块：① 在线态势地图（实时+历史轨迹统一承载）② 在线搜索·可视化
-      ③ 应急方案模块 ④ 实时天气仪表盘
-"""
+"""知危鉴 · 在线灾害态势、历史分析与会话内案例复盘。"""
 import json
 from datetime import datetime
 
@@ -22,7 +14,7 @@ import data_online
 st.set_page_config(page_title="知危鉴 · 应急风险预警与案例复盘平台", layout="wide",
                    page_icon="⚠️")
 st.sidebar.title("⚠️ 知危鉴")
-st.sidebar.caption("纯在线 · 灾害风险预警与案例复盘\n案例复盘模块")
+st.sidebar.caption("灾害风险预警与案例复盘")
 st.sidebar.divider()
 
 # ---------------- SCI 学术美感 · 明暗双模全局样式（GV 米白纸张底 + a16z 深炭黑底 + 衬线大标题 + 克制金棕品牌色）----------------
@@ -446,9 +438,13 @@ def tab_academic():
 
 # ---------------- 主流程 ----------------
 tab = st.sidebar.radio("模块",
-                       ["🔍 在线搜索·可视化", "📊 灾害数据可视化", "🗺 在线态势地图", "🧭 应急方案模块", "⚡ 实时天气仪表盘"],
+                       ["🔍 在线搜索·可视化", "📚 灾害案例库", "📊 灾害数据可视化",
+                        "🗺 在线态势地图", "🧭 应急方案模块", "⚡ 实时天气仪表盘"],
                        index=0)
-if tab.startswith("📊"):
+if tab.startswith("📚"):
+    from case_ui import render_cases
+    render_cases()
+elif tab.startswith("📊"):
     tab_academic()
 elif tab.startswith("🧭"):
     tab_plan()
