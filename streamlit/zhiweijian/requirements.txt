@@ -1,4 +1,4 @@
-streamlit>=1.50,<2
+streamlit>=1.63,<2
 folium>=0.15,<0.18
 streamlit-folium>=0.24
 matplotlib>=3.7

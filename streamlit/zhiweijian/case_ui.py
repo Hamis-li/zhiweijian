@@ -1,4 +1,4 @@
-"""Streamlit 案例检索与人工审核。导入内容仅保存在当前会话。"""
+"""Streamlit 案例检索、人工审核与个人版本管理。"""
 import json
 from datetime import date
 from uuid import uuid4
@@ -54,6 +54,11 @@ def _timeline(events):
     if not rows:
         st.info("没有匹配的记录。可清空关键词、日期或取消筛选。")
         return
+    if st.toggle("查看案例地图"):
+        from case_atlas import render_atlas
+        rows = render_atlas(rows)
+        if not rows:
+            return
     st.caption(f"共 {len(rows)} 条记录 · {rows[0]['date']} 至 {rows[-1]['date']} · "
                "按日期升序排列。同一灾害可能有多条编纂记录。")
     st.dataframe([{"日期": e["date"], "地区": e["province"], "事件": e["name"],
@@ -88,6 +93,32 @@ def _timeline(events):
             st.text("审核说明  " + source["note"])
 
 
+def _choose_candidate(key, ref):
+    st.session_state["case_target_" + key] = ref
+
+
+def _candidates(key, material, by_id):
+    from case_candidates import suggest_targets
+    hints = suggest_targets(material, by_id.values())
+    if not hints:
+        st.caption("未找到足够的共同线索，可手动搜索事件或新建案例。")
+        return
+    with st.expander(f"可能相关的事件 · {len(hints)} 条", expanded=True):
+        st.caption("仅按标题和引文中的线索推荐，可能遗漏或误匹配。请对照每一份出处，"
+                   "选择候选只会填入下方事件栏。")
+        for hint in hints:
+            event = by_id[hint["id"]]
+            with st.container(border=True):
+                st.text(_label(event))
+                if event.get("source"):
+                    st.text("编纂来源  " + event["source"])
+                st.text("匹配依据  " + " · ".join(hint["reasons"]))
+                for warning in hint["conflicts"]:
+                    st.warning(warning)
+                st.button("选择候选 " + event["id"], key="suggest_" + key + event["id"],
+                          on_click=_choose_candidate, args=(key, event["id"]))
+
+
 def _audit(library, events):
     message = st.session_state.pop("case_notice", "")
     if message:
@@ -110,7 +141,7 @@ def _audit(library, events):
         return
     pending = [key for key, item in library.items() if "target" not in item]
     done = [key for key in library if key not in pending]
-    st.caption(f"待审 {len(pending)} 篇 · 已关联 {len(done)} 篇。请在离开前下载时间线留存。")
+    st.caption(f"待审 {len(pending)} 篇 · 已关联 {len(done)} 篇。离开前可在「保存与恢复」中保存审核版本。")
 
     def describe(key):
         return library[key]["material"]["title"] + " · " + key[:8]
@@ -122,6 +153,7 @@ def _audit(library, events):
             _evidence(item)
         st.caption("请对照原文或权威通报，核对发生时间、地点和引文。导入文件本身无法证明内容真实。")
         by_id = {e["id"]: e for e in sorted(events, key=lambda e: e["date"], reverse=True)}
+        _candidates(key, item, by_id)
         selected = st.selectbox("关联到哪条事件记录", ["new", *by_id], index=None,
                               placeholder="输入地名、事件名或编号搜索，也可新建案例",
                               format_func=lambda ref: _label(by_id[ref]) if ref in by_id else "＋ 新建会话案例",
@@ -199,10 +231,15 @@ def _replay(curated):
 
 def render_cases():
     st.title("灾害案例库")
-    st.caption("编纂记录与个人补充材料分开管理。审核仅在当前会话生效，不改变预警、归档或灾害统计。")
+    st.caption("编纂记录与个人补充材料分开管理。审核不改变预警、归档或灾害统计。离开前请主动保存。")
     library = st.session_state.setdefault("case_library", {})
     curated = load_events()
-    mode = st.radio("案例工具", ["时间线", "导入与审核", "回放核对"], horizontal=True)
+    mode = st.radio("案例工具", ["时间线", "导入与审核", "保存与恢复", "回放核对"], horizontal=True)
+    if mode == "保存与恢复":
+        from case_vault import render_versions
+        render_versions(library, curated)
+        return
+    st.session_state.pop("case_preview", None)
     if mode == "回放核对":
         _replay(curated)
         return

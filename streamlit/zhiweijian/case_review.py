@@ -32,7 +32,7 @@ def _text(field, value, limit, optional=False):
     return value
 
 
-def _material(row):
+def validate_material(row):
     _check(isinstance(row, dict) and set(row) == {"title", "source_url", "source_id", "evidence"},
            "字段不符合待审材料格式。")
     title = _text("标题", row["title"], 300)
@@ -61,6 +61,11 @@ def _material(row):
             "evidence": [evidence[d] for d in DIMENSIONS if d in evidence]}
 
 
+def material_id(item):
+    """Stable after validation, including a consistent order for evidence."""
+    return hashlib.sha256(json.dumps(item, sort_keys=True).encode()).hexdigest()
+
+
 def read_bundle(raw):
     """先校验整包，再由界面一次性更新待审列表。相同内容按规范化字段去重。"""
     _check(len(raw) <= MAX_SIZE, "文件超过 2 MiB，请分批导出。")
@@ -75,11 +80,10 @@ def read_bundle(raw):
     entries = {}
     for position, row in enumerate(cases, 1):
         try:
-            item = _material(row)
+            item = validate_material(row)
         except ValueError as exc:
             raise ValueError(f"第 {position} 篇材料：{exc}") from exc
-        digest = hashlib.sha256(json.dumps(item, sort_keys=True).encode()).hexdigest()
-        entries[digest] = item
+        entries[material_id(item)] = item
     return entries
 
 
