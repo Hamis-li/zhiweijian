@@ -7,7 +7,8 @@ from pathlib import Path
 import streamlit as st
 
 from watch_feeds import matching_reports, matches_quake, read_channels
-from watch_export import FOLLOW, source_csv, sources, watchlist
+from watch_brief import render_brief
+from watch_export import FOLLOW, NOTES, source_csv, sources, watchlist
 from watch_sources import (AERIAL, EXTRACTOR, FEEDS, GALLERY, OBS, REPORTS, UPDATES, USGS,
                            editorial_rows, search_links)
 from zhengzhou_report import REPORT
@@ -89,14 +90,13 @@ def source_status(key, snap):
 
 def _entries(rows, labels=None):
     content = []
-    notes = {u: (kind, heading, summary) for _, kind, heading, _, summary, u in UPDATES} if labels else {}
     for date, title, url in rows:
         meta = ""
         if labels is not None:
             agency, basis, _, status = labels[url]
             meta = f"<small>{escape(agency)} · {basis} · {status}</small>"
-            if url in notes:
-                kind, heading, summary = notes[url]
+            if url in NOTES:
+                _, kind, heading, _, summary = NOTES[url]
                 meta += (f'<p class="w-note"><b>{escape(kind)}　{escape(heading)}</b>'
                          f'{escape(summary)}</p>')
         content.append(f'<div><time>{escape(date)}</time><div>{_link(url, title)}{meta}</div></div>')
@@ -122,6 +122,14 @@ def _latest():
     links = [("新华社现场图集", GALLERY), ("安置点航拍", AERIAL), ("核对震中数据", OBS),
              ("查更多报道", search_links("会宁 地震")["查新闻"])]
     _block('<div class="w-actions">' + "".join(_link(url, title) for title, url in links) + '</div>')
+    saved = watchlist(updates)
+    with st.container(horizontal=True, vertical_alignment="center"):
+        st.download_button("下载跟踪简报", lambda: render_brief(updates),
+                           file_name="知危鉴-会宁地震跟踪简报.html", mime="text/html",
+                           key="follow_brief", icon=":material/article:", on_click="ignore",
+                           help="单个 HTML 文件，可离线搜索摘编和标题、筛选图集与视频、打印所选资料。")
+        _save_sources(saved, sources(updates), focus=True)
+    st.caption("简报和 CSV 合并栏目标题与本站摘编，同一原文只收一次。简报可离线筛选图集和视频，点标题联网看原文。")
     for key, snap in updates.items():
         _block(source_status(key, snap))
         rows = [(item.published, item.title, item.url) for item in snap.rows if matches_quake(item)]
@@ -141,10 +149,6 @@ def _latest():
         elif not snap.failed:
             st.caption("本次读取的栏目首页中未匹配到会宁及周边地震标题。")
     st.caption("中新网甘肃的日期取自文章链接。未标年份的月日按原栏目保留。请打开原文核对发布时间、拍摄地点与统计范围。")
-    saved = watchlist(updates)
-    if saved:
-        st.caption("下载中合并以上栏目命中的标题与本版摘编，按原文链接去重。保留最近成功读取时间和来源状态。")
-        _save_sources(saved, sources(updates), focus=True)
 
 
 def _set_query(value):

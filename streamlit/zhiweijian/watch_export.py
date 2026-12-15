@@ -6,6 +6,7 @@ from watch_feeds import matching_reports, matches_quake
 from watch_sources import FEEDS, REPORTS, UPDATES, editorial_rows
 
 FOLLOW = ("mem", "gs", "news")
+NOTES = {row[-1]: row[:-1] for row in UPDATES}
 
 
 def watchlist(snapshots):
@@ -42,11 +43,12 @@ def source_csv(rows, labels):
     data = io.StringIO(newline="")
     writer = csv.writer(data)
     writer.writerow(["日期原值", "日期依据", "发布方或栏目", "标题或摘编题名", "原文链接",
-                     "最近成功读取时间（北京时间）", "来源状态", "摘编所据发布时间（北京时间）", "摘编所据发布方"])
-    published = {row[-1]: (row[0], row[3]) for row in UPDATES}
+                     "最近成功读取时间（北京时间）", "来源状态", "摘编所据发布时间（北京时间）", "摘编所据发布方",
+                     "摘编类别", "摘编题名", "本站摘编"])
     for date, title, url in rows:
         agency, basis, read_at, status = labels[url]
-        stamp, publisher = published.get(url, ("", ""))
+        stamp, kind, heading, publisher, note = NOTES.get(url, ("",) * 5)
         writer.writerow([_safe(field) for field in
-                         (date, basis, agency, title, url, read_at, status, stamp, publisher)])
+                         (date, basis, agency, title, url, read_at, status, stamp, publisher,
+                          kind, heading, note)])
     return data.getvalue().encode("utf-8-sig")
