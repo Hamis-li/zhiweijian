@@ -1,6 +1,7 @@
 """Bounded HTTPS fallback only for fixed public data, with no visitor input."""
 import gzip
 import io
+import re
 import shutil
 import subprocess
 import zlib
@@ -13,7 +14,7 @@ CATALOG_LIMIT = 12_000_000
 CLIENT = "Zhiweijian/1.0 (+https://github.com/Hamis-li/zhiweijian)"
 
 
-def decode_public(raw, limit):
+def decode_public(raw, limit, *, key=None):
     if len(raw) > limit:
         raise ValueError("响应过大")
     if raw.startswith(b"\x1f\x8b"):
@@ -21,6 +22,11 @@ def decode_public(raw, limit):
             raw = stream.read(limit + 1)
     if len(raw) > limit:
         raise ValueError("响应解压后过大")
+    # The Gansu regional publisher currently declares GB2312. Only use a compatible
+    # decoder on that bounded public page, never for JSON or another publisher.
+    if key == "news" and re.search(br"""<meta\b[^>]*charset\s*=\s*['"]?(?:gb2312|gbk|gb18030)\b""",
+                                   raw[:4096], re.IGNORECASE):
+        return raw.decode("gb18030")
     return raw.decode("utf-8-sig")
 
 
@@ -37,6 +43,6 @@ def system_text(key, timeout=6):
             "--max-filesize", str(limit), "--fail", "--silent", "--show-error",
             "--user-agent", CLIENT, "--", url,
         ], check=True, capture_output=True, timeout=timeout + 1)
-        return decode_public(response.stdout, limit)
+        return decode_public(response.stdout, limit, key=key)
     except (OSError, ValueError, EOFError, zlib.error, subprocess.SubprocessError) as exc:
         raise ConnectionError("未取得有效公开资料") from exc

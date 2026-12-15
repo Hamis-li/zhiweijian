@@ -1,4 +1,4 @@
-"""Read three fixed public indexes. Never fetch a URL supplied by the reader."""
+"""Read fixed government and local news indexes. Never fetch a URL supplied by the reader."""
 import http.client
 import ssl
 import zlib
@@ -86,6 +86,13 @@ class IndexParser(HTMLParser):
                 title = title[stamp.end():]
             elif not published:
                 return
+        elif self.key == "news":
+            # The regional homepage often omits dates in the link text. Only the
+            # day encoded in its canonical article path is available at this stage.
+            article = re.fullmatch(r"/news/(20[0-9]{2})/([0-9]{2}-[0-9]{2})/[0-9]+\.shtml", parts.path)
+            if not article:
+                return
+            published = article[1] + "-" + article[2]
         else:
             path = ARTICLE.fullmatch(parts.path)
             if not path or not parts.path.startswith("/gk/" if self.key == "reports" else "/xw/"):
@@ -110,7 +117,10 @@ def parse_index(key, text):
     parser.close()
     if not parser.rows:
         raise ValueError("栏目没有可识别的文章")
-    return tuple(parser.rows.values())[:100]
+    rows = parser.rows.values()
+    if key == "news":
+        rows = sorted(rows, key=lambda row: row.published, reverse=True)
+    return tuple(rows)[:100]
 
 
 class _NoRedirects(urllib.request.HTTPRedirectHandler):
@@ -133,7 +143,7 @@ def download_index(key):
         if isinstance(getattr(exc, "reason", exc), ssl.SSLCertVerificationError):
             raise
         return system_text(key)
-    return decode_public(raw, INDEX_LIMIT)
+    return decode_public(raw, INDEX_LIMIT, key=key)
 
 
 class Channel:
@@ -164,7 +174,7 @@ CHANNELS = {key: Channel(key) for key in FEEDS}
 
 def read_channels(keys, refresh=False):
     sources = [CHANNELS[k] for k in keys if k in CHANNELS]
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=4) as pool:
         results = pool.map(lambda channel: channel.read(refresh), sources)
         return {channel.key: result for channel, result in zip(sources, results)}
 
