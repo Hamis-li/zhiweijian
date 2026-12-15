@@ -1,5 +1,6 @@
+# Offline case library and receipt exchange require Components v2 and per-file upload limits.
 streamlit>=1.63,<2
-folium>=0.15,<0.18
+folium>=0.17,<0.21
 streamlit-folium>=0.24
 matplotlib>=3.7
 altair>=5.0

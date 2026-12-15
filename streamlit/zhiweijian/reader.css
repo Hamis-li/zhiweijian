@@ -1,0 +1,287 @@
+/* Desktop typography. The component uses a shadow root in Streamlit. */
+#desk {
+  --ink:#10373b; --body:#304d4f; --muted:#526967; --paper:#fff; --rule:#d6deda;
+  --light:#e9eee9; --green:#12635d; --accent:#af4c29; --warm:#f6e9df;
+  --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+  --sans:"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  color:var(--ink); font:15px/1.65 var(--sans); scroll-margin-top:62px; width:100%;
+  font-variant-numeric:tabular-nums;
+}
+#desk.night {
+  --ink:#f3f3e9; --body:#d6e4df; --muted:#b4cbc4; --paper:#193338; --rule:#3a5458;
+  --light:#243f42; --green:#8fd8c8; --accent:#ffc088; --warm:#473831; color-scheme:dark;
+}
+#desk *,#desk *::before,#desk *::after {box-sizing:border-box}
+#desk :is(h1,h2,h3,p,ol,ul) {margin:0; padding:0}
+#desk :is(h1,h2,h3) {font:700 31px/1.35 var(--serif); letter-spacing:.025em; color:var(--ink)}
+#desk h1:focus {outline:0}
+#desk h2 {font-size:24px}
+#desk h3 {font-size:21px}
+#desk p {line-height:1.85; color:var(--body); text-wrap:pretty}
+#desk small,#desk .fine {color:var(--muted);font-size:13px}
+#desk time,#desk code {font:inherit; font-variant-numeric:tabular-nums; letter-spacing:.035em}
+#desk button,#desk a {
+  display:inline-flex; align-items:center; justify-content:center; gap:.6em; font:inherit;
+  padding:0; margin:0; color:var(--green); cursor:pointer; background:none; border:0;
+  text-decoration:none; transition:color .14s,background .14s,border-color .14s;
+}
+#desk :is(button,a):hover {color:var(--accent)}
+#desk a:hover {text-decoration:underline; text-underline-offset:4px}
+#desk button:disabled {opacity:.46;cursor:default}
+#desk :is(button,a,select):focus-visible {outline:3px solid #dc9850;outline-offset:3px}
+#desk svg {width:18px;height:18px;flex:0 0 auto;vertical-align:middle}
+#desk .bar,#desk .line,#desk .actions,#desk .sections,#desk .turn,#desk .byline,
+#desk .eyebrow,#desk .lanes,#desk .lookup,#desk .titling,#desk .call,#desk .flag {
+  display:flex; align-items:center; gap:16px;
+}
+#desk .bar,#desk .byline,#desk .eyebrow {justify-content:space-between}
+#desk .bar {margin:0 0 22px}
+#desk .titling {align-items:baseline;gap:22px}
+#desk .titling span {color:var(--muted);font-size:14px}
+#desk .lookup {
+  width:clamp(280px,25vw,380px);padding:10px 13px; height:42px; gap:10px;
+  background:var(--paper); color:var(--muted); border:1px solid var(--rule); border-radius:6px;
+}
+#desk .lookup:focus-within {border-color:var(--green);box-shadow:0 0 0 2px var(--light)}
+#desk .lookup input {
+  padding:0; background:transparent; flex:1; min-width:0; color:var(--ink); font:14px var(--sans);
+  border:none;outline:none;line-height:1.6;
+}
+#desk .lookup input::placeholder {color:var(--muted)}
+#desk kbd {border:1px solid var(--rule);padding:1px 6px;border-radius:3px;font:13px/1.4 var(--sans)}
+#desk .hero {
+  position:relative; display:flex; flex-direction:column; justify-content:center;
+  border-radius:9px; padding:32px clamp(33px,3.3vw,64px); min-height:clamp(280px,23vw,385px);
+  background:linear-gradient(90deg,#032d30ab 0%,#062e328c 28%,transparent 66%),var(--rain) center/cover #093a3d;
+  color:#fffdf3; overflow:hidden;
+}
+#desk .flag {color:#f8d19b; font-size:14px;letter-spacing:.14em;gap:13px}
+#desk .flag::before {content:"";width:31px;height:2px;background:#e6b573}
+#desk .flag span {width:1px;height:13px;background:#f7dfb588}
+#desk .hero h2 {
+  color:#fffef6; font:700 clamp(36px,3.25vw,57px)/1.35 var(--serif);
+  margin:14px 0 9px; letter-spacing:.025em;
+}
+#desk .hero p {color:#edf5ef;line-height:1.75;font-size:clamp(15px,1.08vw,18px);letter-spacing:.035em}
+#desk .call {margin-top:26px;gap:23px}
+#desk .hero button {
+  background:#f7e5c8; color:#12393c; border-radius:4px; font-size:15px; font-weight:600;
+  padding:10px 22px; gap:18px;
+}
+#desk .hero button:hover {background:#fff3db}
+#desk .hero button svg {transition:transform .15s}
+#desk .hero button:hover svg {transform:translateX(3px)}
+#desk .hero .call span {font-size:13px;color:#e1efeb; text-shadow:0 1px 3px #052424}
+#desk .hero small {position:absolute; bottom:14px; right:20px; font-size:11px;color:#fff9e6;text-shadow:0 1px 3px #052424}
+#desk .line {margin:30px 0 17px; gap:21px}
+#desk .line .rule {flex:1; height:1px; background:var(--rule)}
+#desk .line button {font-size:14px}
+#desk .cards,#desk .two,#desk .split {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(18px,1.6vw,26px);
+}
+#desk .card {
+  display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start;
+  gap:0; text-align:left; background:var(--paper); border:1px solid var(--rule); border-radius:7px;
+  overflow:hidden; color:var(--ink);
+}
+#desk .plate {
+  display:block; width:100%; aspect-ratio:3/1;
+  background:var(--plates) center/102% auto no-repeat var(--light);
+}
+#desk .plate.earth {background-position:50% .5%}
+#desk .plate.mountain {background-position:50% 99.5%}
+#desk .plate.rain {background-image:var(--rain);background-size:cover;background-position:right}
+#desk .card:hover {color:var(--green); border-color:var(--green)}
+#desk .cardBody {display:block; padding:17px 20px 21px}
+#desk .byline {color:var(--accent);letter-spacing:.05em;font-size:13px; font-weight:600}
+#desk .byline time {color:var(--muted);font-weight:400;letter-spacing:.07em}
+#desk .card strong {
+  display:flex;justify-content:space-between;align-items:center; gap:6px;
+  font:700 clamp(18px,1.42vw,25px)/1.5 var(--serif); margin:6px 0;
+}
+#desk .card strong svg {color:var(--muted); width:16px; height:16px}
+#desk .card:hover strong svg {color:var(--green)}
+#desk .pitch {display:block;font-size:14px;line-height:1.75;color:var(--body)}
+#desk .yearbar {display:flex;align-items:stretch;gap:4px}
+#desk .yearbar button {
+  display:flex;flex-direction:column;justify-content:flex-end;gap:4px;
+  flex:1; font-size:13px; padding:6px 0; color:var(--muted);
+}
+#desk .yearbar b {font-weight:500}
+#desk .yearbar span {width:58%;max-width:38px;background:var(--green)}
+#desk .yearbar button:enabled:hover {color:var(--accent);background:var(--light)}
+#desk .yearbar button:enabled:hover span {background:var(--accent)}
+#desk .fine {margin-top:24px}
+#desk .matches {margin-top:20px}
+#desk .matches button {width:100%;text-align:left;display:grid;grid-template-columns:116px 1fr 110px 110px 86px 25px;
+  gap:14px;padding:15px 12px;border-bottom:1px solid var(--rule);color:var(--body)}
+#desk .matches button:hover {background:var(--light)}
+#desk .matches b {color:var(--ink);font-weight:600}
+#desk .matches code {font-size:13px}
+#desk .empty {text-align:center;background:var(--light);padding:50px 16px}
+
+/* Evidence, chapters and comparison. */
+#desk .actions {font-size:14px;gap:26px}
+#desk .actions .back {margin-right:auto; color:var(--muted)}
+#desk button.primary {color:#fff; background:#135852;padding:10px 19px;border-radius:5px}
+#desk button.primary:hover {background:#24776e}
+#desk .intro {margin:28px 0}
+#desk .intro h1 {font-size:clamp(30px,2.65vw,44px);margin:5px 0 12px}
+#desk .intro p {max-width:61em; font-size:16px}
+#desk .eyebrow {color:var(--accent);font-weight:600;font-size:14px;letter-spacing:.08em}
+#desk .eyebrow span {font-weight:400;color:var(--muted)}
+#desk .sections {gap:34px;border-bottom:1px solid var(--rule)}
+#desk .sections button {padding:10px 1px 12px; color:var(--body);border-bottom:3px solid transparent}
+#desk .sections button[aria-pressed=true] {color:var(--accent);font-weight:600;border-color:currentColor}
+#desk .sections button:hover {color:var(--accent)}
+#desk .pdf {margin-left:auto; font-size:14px}
+#desk .lanes {gap:10px; flex-wrap:wrap;margin-bottom:16px}
+#desk .lanes button {background:var(--light);color:var(--ink);font-size:14px;border-radius:4px;padding:7px 15px}
+#desk .lanes button[aria-pressed=true] {background:#175c57;color:#fff}
+#desk .lanes button[aria-pressed=true] small {color:#d2efdf}
+#desk .lanes button:hover {box-shadow:inset 0 0 0 1px var(--green)}
+#desk .two {grid-template-columns:repeat(2,minmax(0,1fr))}
+#desk .split {grid-template-columns:minmax(365px,43%) minmax(0,1fr);gap:20px}
+#desk .stream {
+  position:relative;height:clamp(282px,36vh,410px);overflow-y:auto;scrollbar-width:thin;
+  scrollbar-color:var(--muted) transparent;border-block:1px solid var(--rule);
+}
+#desk .stream button {
+  width:100%;display:grid;grid-template-columns:122px 1fr;gap:8px; text-align:left;
+  font-size:14px;min-height:46px;padding:11px 12px;color:var(--body);border-bottom:1px solid var(--rule);
+}
+#desk .stream button:focus-visible {outline-offset:-3px}
+#desk .stream button:hover {background:var(--light)}
+#desk .stream button[aria-pressed=true] {background:var(--warm);color:var(--accent);box-shadow:inset 3px 0 currentColor}
+#desk .stream time {font-size:13px}
+#desk .stream b {font-weight:500}
+#desk .stream [aria-pressed=true] b {font-weight:700}
+#desk .evidence,#desk .panel,#desk .question {
+  background:var(--paper); border:1px solid var(--rule);border-radius:6px; padding:24px 28px;
+}
+#desk .evidence {display:flex;flex-direction:column;justify-content:flex-start}
+#desk .evidence h3 {margin:14px 0 6px;font-size:clamp(19px,1.55vw,27px)}
+#desk .evidence time {color:var(--accent);font-family:Georgia, var(--serif);margin-right:5px}
+#desk .evidence p {margin:14px 0 20px; font-size:16px}
+#desk .turn {border-top:1px solid var(--rule);margin-top:auto;padding-top:16px;gap:9px}
+#desk .turn button {width:36px;height:35px;border-radius:4px;border:1px solid var(--rule)}
+#desk .turn button:enabled:hover {background:var(--light)}
+#desk .pageLink {font-size:14px;letter-spacing:0;font-weight:500}
+#desk .turn .pageLink {margin-right:auto}
+#desk .pageLink svg,#desk .credit svg {width:15px;height:15px}
+#desk .panel h3,#desk .finding h3,#desk .question h3 {margin:0 0 11px}
+#desk .panel .eyebrow {margin-bottom:15px}
+#desk .course,#desk .sectionBody>.finding,#desk .question {margin-top:26px}
+#desk .question {background:var(--light);border-left:3px solid var(--accent)}
+#desk .question h3 {color:var(--accent);font-size:19px}
+#desk .course h2 {margin:0 0 19px}
+#desk .sequence,#desk .refs {list-style:none}
+#desk .sequence li {padding:0 10px 22px 20px; margin-left:6px; border-left:1px solid var(--rule);position:relative}
+#desk .sequence li::before {
+  content:""; position:absolute; width:9px; height:9px; background:var(--accent);
+  top:8px; left:-5px; border-radius:50%;
+}
+#desk .sequence time {color:var(--accent);font-size:14px;font-weight:600}
+#desk .credit {font-size:13px; gap:3px; margin-left:5px;white-space:nowrap}
+#desk .finding {padding:0 0 18px;border-bottom:1px solid var(--rule);margin-bottom:22px}
+#desk .refs li {border-bottom:1px solid var(--rule);padding:13px 0 15px}
+#desk .refs small {display:block;margin-bottom:4px}
+#desk .refs a {text-align:left; justify-content:flex-start}
+#desk .linked {margin-top:18px}
+#desk .linked button {display:flex;padding:6px 0;text-align:left}
+#desk .linked code {color:var(--muted);font-size:13px}
+#desk .rainScale>div {display:grid;grid-template-columns:175px 1fr 112px;gap:20px;align-items:center;margin:18px 0}
+#desk .rainScale i {display:block;background:var(--light)}
+#desk .rainScale b {display:block;height:17px;background:var(--green)}
+#desk .rainScale>div:first-of-type b {background:var(--accent)}
+#desk .rainScale strong {text-align:right}
+#desk .choice label {display:grid;grid-template-columns:42px 1fr;align-items:center;color:var(--accent);font-weight:600}
+#desk .choice select {
+  width:100%; min-width:0; background:var(--paper); color:var(--ink); padding:9px 12px; cursor:pointer;
+  font:15px var(--sans);border:1px solid var(--rule);border-radius:4px;
+}
+#desk .choice .plate {margin:19px 0 14px;aspect-ratio:4.3/1; border-radius:4px}
+#desk .choice .plate.earth {background-position:50% 5%}
+#desk .choice .plate.mountain {background-position:50% 95%}
+#desk .choice .byline {margin-bottom:9px}
+#desk .choice .byline button {font-size:14px;font-weight:500}
+#desk .compare {gap:44px}
+@media(max-height:810px) {
+  #desk .bar {margin-bottom:16px}
+  #desk .hero {min-height:264px;padding-block:25px}
+  #desk .hero h2 {margin:9px 0 6px}
+  #desk .call {margin-top:19px}
+  #desk .line {margin:20px 0 13px}
+  #desk .intro {margin:17px 0}
+  #desk .intro h1 {margin:2px 0 7px;font-size:31px}
+  #desk .intro p {font-size:15px}
+  #desk .cardBody {padding:13px 16px 15px}
+  #desk .evidence {padding:18px 22px}
+}
+@media(prefers-reduced-motion:reduce) {#desk * {transition:none}}
+
+/* Event strip, dated media, and copyable public reading links. */
+#desk .watchbar {
+  display:flex;align-items:center;border:1px solid var(--rule);border-left:3px solid var(--accent);
+  background:var(--paper);margin:0 0 17px;border-radius:4px;gap:17px;padding:0 19px;
+}
+#desk .watchbar button {
+  flex:1;justify-content:flex-start;gap:16px;font-size:14px;line-height:1.5;min-height:53px;
+}
+#desk .watchbar .pulse {color:var(--accent);font-weight:600;letter-spacing:1px}
+#desk .watchbar :is(time,.detail) {color:var(--muted);font-size:13px}
+#desk .watchbar strong {color:var(--ink);font-size:15px}
+#desk .watchbar button:hover strong {color:var(--accent)}
+#desk .watchbar a {font-size:14px;border-left:1px solid var(--rule);padding-left:22px}
+#desk .moreSearch {display:flex;justify-content:flex-start;margin-bottom:20px}
+#desk .call [data-photos] {color:#fff9ed;border-bottom:1px solid #fff7e777;padding:6px 0;gap:8px}
+#desk .call [data-photos]:hover {color:#ffe3b2}
+#desk .shareLine:not([hidden]) {display:flex;align-items:center;gap:18px;background:var(--light);padding:10px 17px;margin:15px 0;font-size:14px}
+#desk .shareLine label {flex:1;display:flex;align-items:center;gap:18px}
+#desk .shareLine input {flex:1;min-width:10em;color:var(--ink);background:var(--paper);border:1px solid var(--rule);padding:8px}
+#desk .locate {display:flex;gap:23px;flex-wrap:wrap;font-size:14px}
+#desk .newsList,#desk .diptych {display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#desk .diptych {grid-template-columns:minmax(0,39fr) minmax(0,61fr)}
+#desk .realPhoto {background:var(--paper);border:1px solid var(--rule);margin:0;overflow:hidden;border-radius:6px}
+#desk .realPhoto img {object-fit:contain;width:100%;height:clamp(220px,21vw,350px);display:block}
+#desk .realPhoto figcaption,#desk .newsList article {padding:17px 21px}
+#desk :is(.realPhoto,.newsList) time {color:var(--accent);font-size:13px;font-weight:600}
+#desk :is(.realPhoto,.newsList) h3 {margin:6px 0;font-size:20px}
+#desk .realPhoto p {font-size:14px;line-height:1.75;margin-bottom:9px}
+#desk .realPhoto small {font-size:12px}
+#desk :is(.realPhoto,.newsList) a {gap:4px}
+#desk :is(.realPhoto,.newsList) svg {width:14px;height:14px}
+#desk .photoNote {display:flex;gap:22px;padding:16px 0;font-size:14px;flex-wrap:wrap}
+#desk .newsList article {border:1px solid var(--rule);border-radius:6px;background:var(--paper)}
+#desk .singlePhoto figure {display:grid;grid-template-columns:minmax(0,53%) 1fr;align-items:center}
+#desk .singlePhoto img {height:clamp(350px,29vw,540px)}
+#desk .singlePhoto figcaption {padding:36px}
+#desk .singlePhoto h3 {font-size:24px;margin:14px 0}
+#desk .singlePhoto p {font-size:16px;line-height:1.9}
+#desk .sections {gap:clamp(17px,2.1vw,32px);flex-wrap:wrap}
+@media (max-width:1230px) {
+  #desk .watchbar .detail {display:none}
+  #desk .watchbar button {gap:10px}
+  #desk .watchbar a {padding-left:12px}
+  #desk .call {gap:15px}
+  #desk .locate {gap:12px}
+}
+#desk .realPhoto .enlarge {
+  display:block;position:relative;width:100%;cursor:zoom-in;border-radius:0;background:var(--light)
+}
+#desk .realPhoto .enlarge:focus-visible {outline-offset:-4px}
+#desk .enlarge>span {
+  position:absolute;bottom:12px;right:12px;background:#0b282bec;color:white;padding:5px 10px;
+  border-radius:4px;font:13px/1.5 var(--sans)
+}
+#desk .photoViewer {
+  padding:0;border:1px solid #587775;background:#0b2428;color:#fff;
+  border-radius:6px;max-width:94vw;max-height:94vh;box-shadow:0 10px 42px #0005;
+}
+#desk .photoViewer::backdrop {background:#06191cdb}
+#desk .photoViewer .photoFrame {overflow:auto;display:grid;height:min(78vh,1060px);width:min(78vw,1320px)}
+#desk .photoViewer img {display:block;width:100%;height:100%;object-fit:contain;min-width:0;min-height:0}
+#desk .photoViewer.zoomed img {width:auto;height:auto;max-width:none;max-height:none;margin:auto}
+#desk .photoTools {display:flex;align-items:center;gap:18px;padding:14px 20px;font-size:14px}
+#desk .photoTools span {margin-right:auto}
+#desk .photoTools button {font-size:14px;color:#fff;min-height:30px;padding:0 8px;background:#1d464a;border-radius:4px}

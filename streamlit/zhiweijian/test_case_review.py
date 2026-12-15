@@ -5,7 +5,7 @@ from copy import deepcopy
 import json
 import unittest
 
-from case_review import add_bundle, collect_events, read_bundle, replay, review, search
+from case_review import add_bundle, collect_events, import_bundle, read_bundle, receipt, replay, review, search
 from disaster_history import load_events
 
 
@@ -26,6 +26,28 @@ def pack(*rows):
 
 
 class CaseReviewTests(unittest.TestCase):
+    def test_progress_round_trip_and_revocation(self):
+        library = {}
+        other = {**ARTICLE, "title": "不同批次"}
+        add_bundle(library, pack(other, ARTICLE))
+        outside, original = library
+        review(library, original, target=EVENT, note="仅限本人的审核说明")
+        count, batch = import_bundle(library, pack(ARTICLE, ARTICLE, {**ARTICLE, "title": "新材料"}))
+        self.assertEqual(count, 1)
+        self.assertEqual(len(batch), 2)
+        progress = receipt(library, batch)
+        self.assertEqual(progress, {"schema": "zhiweijian.receipt.v1", "entries": [
+            {"material_id": original, "state": "linked"}, {"material_id": batch[1], "state": "pending"}]})
+        self.assertNotIn(outside, str(progress))
+        self.assertNotIn("审核说明", str(progress))
+        library[original] = {"material": ARTICLE}
+        del library[batch[1]]
+        self.assertEqual(receipt(library, batch)["entries"], [{"material_id": original, "state": "pending"}])
+        with self.assertRaises(ValueError):
+            receipt(library, [])
+        with self.assertRaises(ValueError):
+            read_bundle(json.dumps(progress).encode())
+
     def test_utf8_export_and_size_limits(self):
         raw = pack(ARTICLE)
         limit = 2 * 1024 * 1024

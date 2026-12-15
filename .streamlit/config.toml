@@ -1,9 +1,12 @@
 # Community Cloud runs the app from the repository root.
 [theme]
-primaryColor = "#1E6FD9"
-backgroundColor = "#f4f6f9"
+primaryColor = "#11625f"
+backgroundColor = "#f6f6f1"
 secondaryBackgroundColor = "#ffffff"
-textColor = "#1f2d3d"
+textColor = "#17373b"
 
 [browser]
 gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"

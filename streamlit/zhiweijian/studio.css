@@ -1,0 +1,79 @@
+/* The reader lives in a shadow root. These rules only style its host. */
+:root {
+  --zw-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  --zw-body: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+[data-testid=stMain] {background:#f6f6f1; color:#163639; font-family:var(--zw-body)}
+[data-testid=stHeader] {background:transparent;height:2.8rem}
+[data-testid=stMainBlockContainer] {max-width:1580px; padding:3.85rem clamp(30px,3.4vw,64px) 4rem}
+[data-testid=stMain] h1, [data-testid=stMain] h2, [data-testid=stMain] h3 {
+  font-family:var(--zw-serif); color:#11383b; letter-spacing:.025em; font-weight:700;
+}
+[data-testid=stMain] h1 {font-size:2rem; padding:0 0 .3rem}
+[data-testid=stMain] h2 {font-size:1.55rem}
+[data-testid=stMain] h3 {font-size:1.27rem}
+[data-testid=stMain] [data-testid=stCaptionContainer] {color:#506765;opacity:1}
+[data-testid=stMain] [data-testid=stMetricValue] {font-family:Georgia, var(--zw-body); font-weight:500}
+[data-testid=stSidebar] {
+  background:#0f3235; color:#f5f4e8; border:0;
+  --text-color:#f5f4e8; --secondary-bg-color:#274b4c; --primary-color:#daa96c
+}
+[data-testid=stSidebar]:is([aria-expanded=true],[data-collapsed=false]) {min-width:219px;max-width:246px;width:16vw}
+[data-testid=stSidebarContent] {padding:0!important}
+[data-testid=stSidebar] [data-testid=stSidebarHeader] button * {color:#a7c2bd}
+[data-testid=stSidebarHeader] {height:38px; min-height:38px; padding:4px 14px}
+[data-testid=stSidebarUserContent] {padding:0 18px 2rem}
+[data-testid=stSidebar] [data-testid=stVerticalBlock] {gap:.78rem}
+[data-testid=stSidebar] :is(p,label,button,small) {color:#c3d4cf}
+[data-testid=stSidebar] p {font:14px/1.5 var(--zw-body)}
+[data-testid=stSidebar] hr {margin:5px 0 6px; border-color:#ffffff26}
+[data-testid=stSidebar] .zwj-logo {
+  display:flex; gap:13px; align-items:center; padding:0 8px 26px; margin-bottom:10px;
+  border-bottom:1px solid #ffffff26; font:700 29px/1.1 var(--zw-serif);
+  color:#fffbee; letter-spacing:5px;
+}
+.zwj-logo::before {content:""; flex:0 0 44px; height:48px; background-size:contain; background-repeat:no-repeat}
+[data-testid=stSidebar] .zwj-logo small {
+  display:block; color:#acc4bd; font:12px/1.4 var(--zw-body); letter-spacing:2px; margin:8px 0 0;
+}
+.st-key-module [role=radiogroup] {gap:3px;width:100%}
+.st-key-module [role=radiogroup] label {
+  display:flex; align-items:center; gap:15px; position:relative; margin:0; width:100%;
+  min-height:clamp(34px,4.72vh,47px);padding:0 15px; border-radius:5px;color:#bad0cb;
+}
+.st-key-module [role=radiogroup] label>span:first-child, .st-key-module [role=radiogroup] label>div:first-child {
+  position:absolute!important; opacity:0; width:1px; height:1px; pointer-events:none;
+}
+.st-key-module [role=radiogroup] label>div:last-child {padding:0; color:inherit}
+/* Versions with and without a group wrapper keep the native input for keyboard focus. */
+:is(.st-key-module,.st-key-watch_view) [role=radiogroup] label div:has(+ [data-testid=stMarkdownContainer]) {display:none}
+.st-key-module [role=radiogroup]>div:has(>label) {width:100%}
+.st-key-module [role=radiogroup] label>div:has(>[data-testid=stMarkdownContainer]) {gap:0}
+.st-key-module [role=radiogroup] label [data-testid=stMarkdownContainer] {color:#c3d4cf; white-space:nowrap}
+[data-testid=stSidebar] .st-key-module [role=radiogroup] label p {color:#c3d4cf;white-space:nowrap}
+[data-testid=stSidebar] .st-key-module [role=radiogroup] label:has(input:checked) p {color:#fff9e7}
+.st-key-module [role=radiogroup] label::before {
+  content:""; flex:0 0 18px; height:18px; background:currentColor;
+}
+.st-key-module [role=radiogroup] label:has(input:is([value="5"],[value="8"])) {margin-top:29px}
+.st-key-module [role=radiogroup] label:has(input:is([value="5"],[value="8"]))::after {
+  content:""; height:1px; position:absolute;top:-17px; left:0; right:0; background:#ffffff26;
+}
+.st-key-module [role=radiogroup] label:hover {background:#1c4144}
+.st-key-module [role=radiogroup] label:has(input:focus-visible) {outline:2px solid #f4ce8f}
+.st-key-module [role=radiogroup] label:has(input:checked) {
+  background:#295052; color:#f4ce8f; box-shadow:inset 3px 0 #e1b979;
+}
+[data-testid=stSidebar] .st-key-module label p {font-size:15px; letter-spacing:1.5px; color:inherit}
+[data-testid=stSidebar] .st-key-module label:has(input:checked) p {color:#fff9e7; font-weight:600}
+[data-testid=stSidebar] .st-key-dark_mode {padding:4px 12px}
+[data-testid=stSidebar] .st-key-dark_mode label {gap:6px}
+[data-testid=stSidebar] [data-testid=stSliderTickBar] * {color:#c3d4cf}
+
+[data-testid=stSidebar] .zwj-code {color:#c8dcd4;text-decoration:none;display:block;padding:0 13px;font:14px var(--zw-body)}
+[data-testid=stSidebar] .zwj-code:hover {color:#f3ce98;text-decoration:underline}
+[data-testid=stSidebar] .st-key-module [role=radiogroup] label {min-width:167px}
+@media (max-height:805px) {
+  [data-testid=stSidebar] [data-testid=stVerticalBlock] {gap:8px}
+  [data-testid=stSidebar] .zwj-logo {padding-bottom:18px;margin-bottom:5px}
+}

@@ -1,0 +1,29 @@
+{
+  "schema": "zhiweijian.cases.v1",
+  "cases": [
+    {
+      "title": "【虚构练习】青禾社区暴雨演练 · 模拟演练记录",
+      "source_id": "DEMO-01",
+      "source_url": "",
+      "evidence": [
+        {
+          "dimension": "事件概况",
+          "claim": "虚构的青禾社区开展暴雨演练",
+          "quote": "2025年6月1日，青禾社区开展暴雨演练。"
+        }
+      ]
+    },
+    {
+      "title": "【虚构练习】青禾社区暴雨演练 · 模拟复盘记录",
+      "source_id": "DEMO-02",
+      "source_url": "",
+      "evidence": [
+        {
+          "dimension": "经验教训",
+          "claim": "演练后发现两份表格的时间格式不同",
+          "quote": "复盘时发现，两份演练记录使用了不同的时间格式。"
+        }
+      ]
+    }
+  ]
+}

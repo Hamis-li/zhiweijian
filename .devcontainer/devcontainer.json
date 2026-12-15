@@ -17,9 +17,9 @@
       ]
     }
   },
-  "updateContentCommand": "[ -f packages.txt ] && sudo apt update && sudo apt upgrade -y && sudo xargs apt install -y <packages.txt; [ -f requirements.txt ] && pip3 install --user -r requirements.txt; pip3 install --user streamlit; echo '✅ Packages installed and Requirements met'",
+  "updateContentCommand": "sudo apt-get update && sudo xargs -a packages.txt apt-get install -y && python -m pip install --user -r streamlit/zhiweijian/requirements.txt",
   "postAttachCommand": {
-    "server": "streamlit run streamlit/zhiweijian/app.py --server.enableCORS false --server.enableXsrfProtection false"
+    "server": "python -m streamlit run streamlit/zhiweijian/app.py --server.headless=true"
   },
   "portsAttributes": {
     "8501": {

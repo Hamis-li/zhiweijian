@@ -1,22 +1,30 @@
-# 知危鉴 · 灾害风险预警与案例复盘（Streamlit 版）
+# 知危鉴桌面工作台
 
-**主品牌**：知危鉴 ZhiWeiJian　**子品牌**： 案例复盘（应急案例智能处理助手）
+[进入演示](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/) · [查看设计](../../docs/产品顶层设计.md) · [代码结构](../../docs/ARCHITECTURE.md) · [资料与影像](../../docs/资料与影像.md)
 
-面向应急管理的灾害风险预警与案例复盘平台：
-- ⚡ **实时天气数据获取**：Open-Meteo 在线 API（温度/风速/降水），支持城市在线搜索，在线数据整合展示。
-- 🗺 **在线态势地图**：可单独开关 USGS 地震、历史台风轨迹和隐患点图层。
-- **历史灾害对比**：按时段、灾害大类筛选编纂记录，可补充 USGS 历史地震，按省比较两个时段的记录数。
-- 🔍 **在线搜索与在线数据整合**：关键词检索，导出 CSV。
+## 先试三件事
+
+1. 打开[会宁地震](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?story=huining-2026)，对照国内测定、USGS 图件和现场图集。切换到「跟进通报」查看本次读取时间，再用「查其他事件」查询不同地点。标题检索只覆盖所列公开栏目与精选条目。
+2. 打开[郑州暴雨照片](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?case=zhengzhou-2021&section=photos)，放大街面影像，点「回到这条观测记录」并核对原文页码。17 时记录按雨量时段结束时间排列。按方向键查看相邻事件，留意下一条的约时标识。
+3. 在首页检索“舟曲”，对照专题和编纂记录的数量。进入双案对照，选择两篇不同资料，下载 HTML 简报，打开打印预览。个人材料请在「材料工作台」另行管理。
 
 ## 案例检索与材料审核
 
-在[知危鉴](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/)侧栏打开「灾害案例库」。
+从侧栏进入「案例检索」或「材料工作台」。无需等待在线监测数据即可查阅编纂记录。
 
-1. **时间线**支持按日期、地区、类别、编号或多个关键词筛选。「舟曲 泥石流」可以找到两条同日记录，分别核对出处。编纂记录条数不能直接当作独立灾害次数。
-2. **导入与审核**接受[知乎案例萃取助手](https://zhihu-disaster-case-extractor-kqojwnlr7fdrzhesgew7ma.streamlit.app/)导出的待审 JSON。选择文件并加入待审列表，对照来源，选择已有事件或手工填写新案例的日期、地区和类别。填写说明并勾选确认后，材料才会进入时间线。可在已关联列表撤回。相同出处或引文需要进一步核对。
+1. **案例检索**支持按日期、地区、类别、编号或多个关键词筛选。「舟曲 泥石流」可以找到两条同日记录，分别核对出处。编纂记录条数不能直接当作独立灾害次数。
+2. **材料工作台 → 导入与审核**接受[知乎案例萃取助手](https://zhihu-disaster-case-extractor-kqojwnlr7fdrzhesgew7ma.streamlit.app/)导出的待审 JSON。选择文件并加入待审列表，对照来源，选择已有事件或手工填写新案例的日期、地区和类别。填写说明并勾选确认后，材料才会进入时间线。可在已关联列表撤回。相同出处或引文需要进一步核对。
 3. **回放核对**可离线检查舟曲双出处、四川地震顺序、杜苏芮跨省记录、积石山截止日期四个场景，并下载实际命中编号与预期值。结果仅衡量项目内检索行为，不评价模型应急能力。
 
 请先检查材料是否含个人信息。每包最多 2 MiB，每次会话共可收录 50 篇。文件由运行应用的服务器处理，默认仅在当前会话使用，不写入仓库、历史统计或预警规则。筛选后的时间线 JSON 含审核说明，属于明文文件。待审包与时间线不能作为审核版本恢复。
+
+### 用回执核对两端进度
+
+1. 在知乎助手下载待审 JSON，在「导入与审核」加入待审列表。没有真实材料时，也可直接使用两篇虚构练习材料。
+2. 在知危鉴完成审核或撤回后，展开「导出审核回执」。默认范围为最近一次成功导入且尚未移除的材料，包括重复导入的已有材料。恢复个人版本后，可重新导入原包来限定范围，或明确选择当前会话全部材料。
+3. 把回执文件带回知乎助手的「导出报告 → 审核回执核对」，可选择只导出尚未关联的材料。内容或来源变化后会产生新的材料摘要。回执为手动传递的进度快照，状态改变后请重新下载。
+
+回执使用 `zhiweijian.receipt.v1`，每篇仅带规范化材料的 SHA-256 摘要和 `pending` 或 `linked`。它不含审核说明、原文或链接，但同一材料的摘要可比对，请自行保管。回执不能用于证明真实性、替代人工审核或恢复审核记录。
 
 ### 对照跨来源线索
 
@@ -24,7 +32,7 @@
 
 ### 在地图上筛选记录
 
-在「时间线」设置日期和关键词后开启「查看案例地图」。点击有记录的省级区域或在「地图地区」多选，再从下方表格核对时间线、材料和出处。导出范围与选中记录一致。地图按记录计数，圆点使用编纂集中的代表坐标。同一点可能对应多条不同来源的记录，不能用作精确事发位置。补充案例缺少坐标时不会用省会代替，无法匹配的地区可单独核对。
+在「案例检索」设置日期和关键词后开启「查看案例地图」。点击有记录的省级区域或在「地图地区」多选，再从下方表格核对时间线、材料和出处。导出范围与选中记录一致。地图按记录计数，圆点使用编纂集中的代表坐标。同一点可能对应多条不同来源的记录，不能用作精确事发位置。补充案例缺少坐标时不会用省会代替，无法匹配的地区可单独核对。
 
 底图复用历史统计模块的公开边界和缓存，请求中不包含检索条件、引文或审核说明。底图不可用时仍可按地区筛选，查看坐标与来源。
 
@@ -37,39 +45,20 @@
 
 本机数据库使用 IndexedDB，版本内容用 Web Crypto 加密，列表显示保存时间与本机版本序号。清除站点数据、关闭无痕窗口或更换浏览器可能丢失本机版本。需要 HTTPS 或 localhost，浏览器限制站点存储时可直接下载加密文件。版本上限为 50 篇，解密后最大 8 MiB。文件的 ZWJ1 标识后依次为 16 字节随机盐、12 字节随机初始向量与包含认证标签的 AES-256-GCM 密文，口令使用 PBKDF2-SHA256 迭代 600000 次。请勿将口令发给他人。
 
-## 快速运行
+## 运行与测试
 
-在 Streamlit Community Cloud 中选择 `Hamis-li/zhiweijian` 的 `main` 分支，入口文件填 `streamlit/zhiweijian/app.py`。依赖清单位于入口文件所在目录，云端主题配置位于仓库根目录下的 `.streamlit/config.toml`。
-
-在线搜索、地图和天气页可定时刷新当前视图。成功的周报和天气查询会缓存 10 分钟。地图只拉取已启用图层需要的数据，关闭地震和隐患点两层即可跳过 USGS 查询。城市定位失败时请核对地名并重试。
-
-在本机从仓库根目录运行以下命令。
+在仓库根目录执行以下命令。
 
 ```bash
 python -m pip install -r streamlit/zhiweijian/requirements.txt
 python -m streamlit run streamlit/zhiweijian/app.py
-# 打开 http://localhost:8501
 ```
 
-离线测试可在仓库根目录执行 `python -m unittest discover -s streamlit/zhiweijian -v`。
+用下列命令运行离线回归。安装 Node.js 20 或更新版时，第一条命令会同时执行浏览器阅读器和简报的逻辑测试。第二条命令可单独检查 JavaScript。无需安装 npm 包。
 
-## 数据源（全部免密钥、可直接运行）
-| 数据 | API | 说明 |
-|---|---|---|
-| 实时天气 | `https://api.open-meteo.com/v1/forecast?latitude=39.9&longitude=116.4&current=temperature_2m,wind_speed_10m,wind_direction_10m,precipitation,relative_humidity_2m&timezone=auto&wind_speed_unit=ms` | 摄氏度、米每秒、毫米、相对湿度 |
-| 城市地理编码 | `https://geocoding-api.open-meteo.com/v1/search?name=Beijing&count=1&language=zh` | 在线城市搜索 |
-| 历史地震 | `https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson` | 真实、带经纬度/震级/时间 |
-| 中国地图底图 | `https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json` | ECharts/folium 用 |
-
-## 目录
-```
-zhiweijian/
-├─ app.py              # Streamlit 入口
-├─ data_online.py      # 周报、台风、地理编码与天气
-├─ disaster_history.py # 编纂记录与历史地震查询
-├─ viz_academic.py     # 历史灾害统计与地图
-├─ requirements.txt
-└─ README.md
+```bash
+python -m unittest discover -s streamlit/zhiweijian -v
+node --test streamlit/zhiweijian/test_brief.cjs streamlit/zhiweijian/test_reader.cjs
 ```
 
-更多统计口径与回放说明见[数据来源与更新机制](../../发布文档/数据来源与更新机制.md)。
+首次访问或上游停服时，专题、图片、案例检索、摘编和历史样本仍可用。动态栏目会提示读取失败或最近成功时间。在线图层、站外原文、天气和新闻检索依赖各自的网络服务。详见[运行与部署](../../GIT_PUSH.md)。
