@@ -66,8 +66,9 @@ function photoSection({data, link, meta, esc, archive}, d) {
       "画面里道路被积水覆盖，一条绿化带露出水面。照片可以辨认水浸现象，具体的潮位要对照专题中的观测记录。",
       commons+"20180916_Mangkhut_TKO_Flooding.png","Cypp0847",cc,"CC BY-SA 4.0"]
   }
-  if(supplementary[d.key] && data.photos.extra)
-    visuals = `<div class="singlePhoto">${figure(data.photos.extra,...supplementary[d.key])}</div>`
+  const extra = data.photos.collection?.[d.key] || data.photos.extra
+  if(supplementary[d.key] && extra)
+    visuals = `<div class="singlePhoto">${figure(extra,...supplementary[d.key])}</div>`
   return `<div class="line"><h2>${isMain ? "现场与次日" : "影像与报道"}</h2><span class="rule"></span>${locate}</div>
     ${visuals}
     ${items ? `<div class="line"><h2>当时的报道</h2><span class="rule"></span><small>点击题名查看原图及图注</small></div>

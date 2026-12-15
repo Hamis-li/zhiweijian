@@ -30,16 +30,16 @@ EXTRAS = {
 }
 
 
-def public_data(view="home", dark=False, start=None, location=None, image_key=None):
+def public_data(view="home", dark=False, start=None, location=None, image_key=None, *, asset=_asset):
     # Only send public records, never items from a user's review workspace.
     return {"dossiers": DOSSIERS, "report": REPORT, "records": load_events(),
-            "cover": _asset("rain.webp"), "plates": _asset("plates.webp"),
+            "cover": asset("rain.webp"), "plates": asset("plates.webp"),
             "view": view, "dark": dark, "start": start, "location": location or {},
             "eventIds": EVENT_IDS, "app": APP, "extractor": EXTRACTOR, "gallery": GALLERY,
-            "photos": {"street": _asset("zhengzhou-20210720.jpg"),
-                       "morning": _asset("zhengzhou-songshan.jpg"),
+            "photos": {"street": asset("zhengzhou-20210720.jpg"),
+                       "morning": asset("zhengzhou-songshan.jpg"),
                        "imageKey": image_key, "available": list(EXTRAS),
-                       "extra": _asset(EXTRAS[image_key]) if image_key in EXTRAS else None}}
+                       "extra": asset(EXTRAS[image_key]) if image_key in EXTRAS else None}}
 
 
 def route_jump(value, records):
@@ -62,10 +62,12 @@ def route_jump(value, records):
     return {}
 
 
+READER_SCRIPTS = ("brief.js", "reader_model.js", "reader_home.js", "reader_photos.js",
+                  "reader_article.js", "reader.js")
+
+
 def reader_js():
-    return "\n".join((BASE / f).read_text(encoding="utf-8") for f in (
-        "brief.js", "reader_model.js", "reader_home.js", "reader_photos.js", "reader_article.js", "reader.js",
-    ))
+    return "\n".join((BASE / f).read_text(encoding="utf-8") for f in READER_SCRIPTS)
 
 
 def render_reader(view, dark):

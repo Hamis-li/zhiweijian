@@ -18,6 +18,12 @@ NAV = {
 }
 
 
+def offline_reader():
+    # Deferred by Streamlit until the visitor explicitly requests the public file.
+    from desktop import portable_reader
+    return portable_reader()
+
+
 def show_library():
     st.session_state.module = LIBRARY
 
@@ -60,6 +66,11 @@ def run():
         tab = st.radio("模块", list(NAV), format_func=NAV.get, key="module", label_visibility="collapsed")
         st.divider()
         dark = st.toggle("深色模式", key="dark_mode")
+        if tab in (HOME, COMPARE, "🧭 应急方案模块"):
+            st.download_button("下载离线演示", offline_reader, "知危鉴-桌面演示.html",
+                               mime="text/html", on_click="ignore", type="tertiary",
+                               icon=":material/download:", key="offline_reader",
+                               help="可断网查阅公开专题与现场影像。外部原文需联网，个人材料不包含在内。")
         st.html('<a class="zwj-code" target="_blank" rel="noopener noreferrer" '
                 'href="https://github.com/Hamis-li/zhiweijian/tree/main/streamlit/zhiweijian">GitHub 源码　↗</a>')
     apply_design(dark)
