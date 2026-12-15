@@ -1,10 +1,17 @@
 # 知危鉴　｜　灾害调查与复盘
 
-[**进入在线工作台**](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/)　·　[**查看应用源码**](streamlit/zhiweijian/)　·　[设计与调研](docs/产品顶层设计.md)　·　[数据与署名](docs/资料与影像.md)　·　[运行与部署](GIT_PUSH.md)
+[**进入在线工作台**](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/)　·　[**下载离线版 ZIP**](https://github.com/Hamis-li/zhiweijian/archive/refs/heads/main.zip)　·　[**查看应用源码**](streamlit/zhiweijian/)　·　[设计与调研](docs/产品顶层设计.md)　·　[数据与署名](docs/资料与影像.md)　·　[运行与部署](GIT_PUSH.md)
 
 从一张现场照片、一段通报或一次观测出发，追到原文、原页和统计时点。为电脑浏览器设计，公开资料无需登录。平台用于资料研读与教学，紧急情况请以主管部门的最新发布为准。
 
 [![知危鉴桌面工作台，含会宁地震跟踪和郑州暴雨专题](docs/desk.png)](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/)
+
+## 不联网也能展示
+
+- **从 GitHub 下载**　[下载项目 ZIP](https://github.com/Hamis-li/zhiweijian/archive/refs/heads/main.zip)，完整解压后双击 `streamlit/zhiweijian/desktop.html`。保留文件旁的 `art` 目录、脚本和样式表。可在电脑浏览器直接阅读，无需安装 Python。
+- **从 Streamlit 下载**　在研究首页点击侧栏「下载离线演示」，得到约 4.8 MB 的单个 HTML 文件。可带到另一台电脑单独打开。
+
+两个版本都可以检索 71 条编纂记录、阅读 6 篇专题、放大现场影像和会宁烈度图、查看本版摘编、筛选 4 份调查报告出处和导出双案简报。文件内没有个人待审记录。离线版不会刷新，也没有内置外站的全文、视频或 PDF，打开原站、在线图层和最新通报需要网络。
 
 ## 两种读法
 

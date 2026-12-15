@@ -1,5 +1,4 @@
 """Desktop event watch. The editorial view never waits on a remote image."""
-import base64
 import csv
 import io
 from html import escape
@@ -8,7 +7,8 @@ from pathlib import Path
 import streamlit as st
 
 from watch_feeds import matching_reports, matches_quake, read_channels
-from watch_sources import EXTRACTOR, FEEDS, GALLERY, OBS, REPORTS, UPDATES, USGS, editorial_rows, search_links
+from watch_sources import (EXTRACTOR, FEEDS, GALLERY, OBS, REPORTS, UPDATES, USGS,
+                           editorial_rows, search_links)
 from zhengzhou_report import REPORT
 
 HERE = Path(__file__).parent
@@ -24,10 +24,9 @@ def _block(content):
     st.html(f'<div class="watch">{content}</div>')
 
 
-def _headline():
-    photo = base64.b64encode((HERE / "art" / "huining-usgs-v5.jpg").read_bytes()).decode()
+def event_header(photo):
     current = search_links("甘肃 会宁 地震")
-    _block(f"""
+    return f"""
     <article class="w-hero">
       <div class="w-text">
         <div class="w-meta">甘肃省　/　白银市　/　会宁县</div>
@@ -46,28 +45,33 @@ def _headline():
         </div>
       </div>
       <figure>
-        <a href="{USGS}shakemap/intensity" target="_blank" rel="noopener noreferrer">
-          <img src="data:image/jpeg;base64,{photo}" alt="会宁地震 USGS ShakeMap 第五版，星号为震中，底部颜色表示估计烈度"/>
-        </a>
+        <details class="w-map">
+          <summary>
+            <img src="{escape(photo, quote=True)}" alt="会宁地震 USGS ShakeMap 第五版，星号为震中，底部颜色表示估计烈度"/>
+            <span class="w-in">放大图件　⤢</span><span class="w-out">收起图件　×</span>
+          </summary>
+        </details>
         <figcaption>{_link(USGS + 'shakemap/intensity', 'USGS · ShakeMap v5')}
         <br>估计烈度 MMI，含完整图例<br>图上时刻为 UTC，震级采用 USGS 口径</figcaption>
       </figure>
-    </article>""")
+    </article>"""
 
 
-def _digest():
+def event_digest():
     cards = []
     for pub, kind, title, desk, summary, url in UPDATES:
         cards.append(f"""<article class="w-card">
-          <header><b>{kind}</b>{desk}<time>{pub}</time></header>
+          <header><b>{escape(kind)}</b>{escape(desk)}<time>{escape(pub)}</time></header>
           <h3>{_link(url, title)}</h3>
-          <p>{summary}</p>
+          <p>{escape(summary)}</p>
         </article>""")
-    _block(f"""
-        <div class="w-top"><h2>当地情况</h2><span>摘编至 2026 年 12 月 15 日　·　按发布时间排列</span>
+    date = max(row[0][:10] for row in UPDATES)
+    year, month, day = map(int, date.split("-"))
+    return f"""
+        <div class="w-top"><h2>当地情况</h2><span>摘编至 {year} 年 {month} 月 {day} 日　·　按发布时间排列</span>
         {_link(EXTRACTOR+'huining', '对读报道与救援通报')}</div>
         <div class="w-cards">{''.join(cards)}</div>
-    """)
+    """
 
 
 def source_status(key, snap):
@@ -218,12 +222,13 @@ def watch(dark=False):
     if section == "跟进通报":
         _latest()
         with st.expander("查看有明确统计时点的摘编"):
-            _digest()
+            _block(event_digest())
     elif section == "查其他事件":
         _find_event()
     elif section == "调查报告":
         _reports()
     else:
-        _headline()
-        _digest()
+        from reader import _asset
+        _block(event_header(_asset("huining-usgs-v5.jpg")))
+        _block(event_digest())
         _latest()

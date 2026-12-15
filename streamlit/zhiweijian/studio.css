@@ -77,3 +77,6 @@
   [data-testid=stSidebar] [data-testid=stVerticalBlock] {gap:8px}
   [data-testid=stSidebar] .zwj-logo {padding-bottom:18px;margin-bottom:5px}
 }
+[data-testid=stSidebar] .st-key-offline_reader {padding:0 12px}
+[data-testid=stSidebar] .st-key-offline_reader [data-testid=stIconMaterial] {color:#edc98d}
+[data-testid=stSidebar] .st-key-offline_reader button p {color:#eef3ed}

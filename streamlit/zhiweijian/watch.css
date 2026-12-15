@@ -4,9 +4,9 @@
   --active:#12635d; --accent:#a34729; font:15px/1.6 var(--zw-body);
   color:var(--body); font-variant-numeric:tabular-nums;
 }
-[data-testid=stMain] .watch :is(h2,h3,p,figure) {margin:0;padding:0;color:inherit}
-[data-testid=stMain] .watch a {color:var(--active);text-underline-offset:4px;text-decoration:none}
-[data-testid=stMain] .watch a:hover {color:var(--accent);text-decoration:underline}
+:is([data-testid=stMain],#field) .watch :is(h2,h3,p,figure) {margin:0;padding:0;color:inherit}
+:is([data-testid=stMain],#field) .watch a {color:var(--active);text-underline-offset:4px;text-decoration:none}
+:is([data-testid=stMain],#field) .watch a:hover {color:var(--accent);text-decoration:underline}
 .watch a:focus-visible {outline:3px solid #dd994f;outline-offset:4px}
 .watch a span {font:15px/1.2 var(--zw-body)}
 .watch .w-hero {
@@ -15,22 +15,22 @@
 }
 .watch .w-text {padding:26px clamp(24px,3vw,52px)}
 .watch .w-meta {font-size:14px;letter-spacing:.1em;color:var(--accent);font-weight:600}
-[data-testid=stMain] .watch .w-hero h2 {font:700 clamp(27px,2.45vw,43px)/1.45 var(--zw-serif);margin:8px 0;color:var(--ink)}
+:is([data-testid=stMain],#field) .watch .w-hero h2 {font:700 clamp(27px,2.45vw,43px)/1.45 var(--zw-serif);margin:8px 0;color:var(--ink)}
 .watch .w-time {color:var(--muted)}
 .watch .w-facts {display:flex;gap:10%;padding:19px 0;border-block:1px solid var(--rule);margin:22px 0}
 .watch .w-facts div {font:30px/1.2 Georgia,var(--zw-serif);color:var(--ink)}
 .watch .w-facts div span {display:block;color:var(--muted);font:14px/1.4 var(--zw-body);margin-bottom:4px}
 .watch .w-facts small {font-size:15px}
-[data-testid=stMain] .watch .w-text p {font:14px/1.85 var(--zw-body)}
+:is([data-testid=stMain],#field) .watch .w-text p {font:14px/1.85 var(--zw-body)}
 .watch .w-actions {display:flex;align-items:center;gap:21px;flex-wrap:wrap;font-size:14px}
 .watch .w-text .w-actions {margin-top:23px}
-[data-testid=stMain] .watch .w-cta {display:inline-block;color:#fff;background:#125f5b;padding:10px 17px;border-radius:5px}
-[data-testid=stMain] .watch .w-cta:hover {background:#0a4445;color:white}
-[data-testid=stMain] .watch figure {text-align:center;padding:14px 12px 16px;border-left:1px solid var(--rule)}
+:is([data-testid=stMain],#field) .watch .w-cta {display:inline-block;color:#fff;background:#125f5b;padding:10px 17px;border-radius:5px}
+:is([data-testid=stMain],#field) .watch .w-cta:hover {background:#0a4445;color:white}
+:is([data-testid=stMain],#field) .watch figure {text-align:center;padding:14px 12px 16px;border-left:1px solid var(--rule)}
 .watch figure img {display:block;max-height:304px;width:100%;object-fit:contain}
 .watch figcaption {font:13px/1.55 var(--zw-body);color:var(--muted);margin-top:9px}
 .watch .w-top {display:flex;gap:22px;align-items:baseline;margin:13px 0 15px}
-[data-testid=stMain] .watch .w-top h2 {color:var(--ink)}
+:is([data-testid=stMain],#field) .watch .w-top h2 {color:var(--ink)}
 .watch .w-top>span {color:var(--muted);font-size:13px}
 .watch .w-top a {margin-left:auto;font-size:14px}
 .watch .w-cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
@@ -38,9 +38,9 @@
 .watch .w-card header {display:flex;align-items:center;gap:15px;font:13px/1.5 var(--zw-body);color:var(--muted)}
 .watch .w-card b {color:var(--accent)}
 .watch .w-card time {margin-left:auto}
-[data-testid=stMain] .watch .w-card h3 {font-size:20px;line-height:1.45;margin:12px 0 7px}
-[data-testid=stMain] .watch .w-card h3 a {color:var(--ink)}
-[data-testid=stMain] .watch .w-card p {font:14px/1.82 var(--zw-body)}
+:is([data-testid=stMain],#field) .watch .w-card h3 {font-size:20px;line-height:1.45;margin:12px 0 7px}
+:is([data-testid=stMain],#field) .watch .w-card h3 a {color:var(--ink)}
+:is([data-testid=stMain],#field) .watch .w-card p {font:14px/1.82 var(--zw-body)}
 .watch .w-source {border-bottom:2px solid var(--rule);display:flex;justify-content:space-between;align-items:center;padding:8px 0}
 .watch .w-source span,.watch .w-list time {font:13px/1.6 var(--zw-body);color:var(--muted)}
 .watch .w-list>div {display:grid;grid-template-columns:160px 1fr;align-items:baseline;border-bottom:1px solid var(--rule);padding:12px 0}
@@ -57,3 +57,17 @@
 }
 .st-key-watch_view [role=radiogroup] label p {font-size:15px}
 .st-key-watch_view [role=radiogroup] label:focus-within {outline-offset:3px}
+
+/* The full map and its legend stay available offline and with scripts disabled. */
+.watch .w-map summary {list-style:none;display:flex;flex-direction:column;cursor:zoom-in;align-items:center;gap:6px}
+.watch .w-map summary::-webkit-details-marker {display:none}
+.watch .w-map summary:focus-visible {outline:3px solid #dc9850;outline-offset:3px}
+.watch .w-map summary span {font:14px/1.6 var(--zw-body);color:var(--active);font-weight:600}
+.watch .w-map:not([open]) .w-out,.watch .w-map[open] .w-in {display:none}
+.watch .w-map[open] summary {cursor:zoom-out}
+.watch .w-map[open] .w-out {order:-1;position:sticky;top:3.2rem;background:var(--paper);border:1px solid var(--rule);padding:6px 16px;border-radius:5px;align-self:flex-end}
+.watch .w-map[open] img {max-height:none;width:min(100%,833px);height:auto}
+.watch .w-hero:has(.w-map[open]) {grid-template-columns:minmax(0,1fr)}
+.watch .w-hero:has(.w-map[open]) .w-text {display:none}
+.watch .w-hero:has(.w-map[open]) figure {border-left:0}
+.watch .w-hero figcaption {margin-top:6px}

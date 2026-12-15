@@ -222,7 +222,7 @@ export default function mount({parentElement, data, setTriggerValue}) {
     }
   },{signal})
   document.addEventListener("keydown",e=>{
-    if (e.key!=="/" || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || !root.isConnected) return
+    if (e.key!=="/" || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || !root.isConnected || root.hidden) return
     const target=e.composedPath()[0]
     if (target.matches?.("input,textarea,select,[contenteditable=true]") || !$(".lookup input")) return
     e.preventDefault()
