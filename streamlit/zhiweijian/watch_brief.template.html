@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-$signature'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>会宁地震 · 现场与进展　$stamp　知危鉴</title>
+<style>
+:root{--ink:#11393b;--muted:#506565;--accent:#98441e;--green:#105e58;--line:#ccdad4;
+  --serif:"Source Han Serif SC","Noto Serif CJK SC","Songti SC",SimSun,serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f6f5ef;color:var(--ink);font:15px/1.7 "Microsoft YaHei","PingFang SC",sans-serif;
+  font-variant-numeric:tabular-nums}
+main{max-width:1280px;margin:auto;padding:32px clamp(28px,4vw,64px) 52px}
+h1,h2,h3,p,ul{margin:0}
+h1,h2,h3{font-family:var(--serif)}
+a{color:var(--green);text-decoration:none;text-underline-offset:4px}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #c68637;outline-offset:3px}
+.mast{background:#103538;color:#fff;display:grid;grid-template-columns:1fr auto;align-items:center;
+  gap:30px;padding:24px 36px 27px;border-radius:7px 7px 0 0}
+.brand{display:flex;gap:12px;align-items:center;font-size:14px;color:#edce9e}
+.brand svg{width:30px;height:34px}
+.brand strong{font:700 20px var(--serif);letter-spacing:.11em}
+.brand span{border-left:1px solid #527072;margin-left:4px;padding-left:15px;color:#d1e1de}
+h1{font-size:clamp(28px,2.75vw,42px);letter-spacing:.035em;margin:12px 0 6px;line-height:1.45}
+.mast p{color:#dbebe7;font-size:14px}
+.mast a{color:#ffe3b9;font-size:14px}
+aside{text-align:right;border-left:1px solid #527072;padding-left:34px}
+aside b{font:40px Georgia,serif;color:#f0cd97;margin-right:6px}
+aside small{display:block;font-size:13px;color:#d6e6e4;margin:1px 0 6px}
+ul{background:white;display:grid;grid-template-columns:repeat(3,1fr);list-style:none;
+  padding:14px 0;border:1px solid var(--line);border-radius:0 0 7px 7px}
+li{padding:1px 30px}
+li+li{border-left:1px solid var(--line)}
+small{color:var(--muted);display:block;font-size:13px}
+.tools,.filters,header,.status{display:flex;gap:12px;align-items:center}
+.tools{flex-wrap:wrap;justify-content:space-between;gap:14px;margin-top:24px}
+button,input{font:inherit;border:1px solid var(--line);background:white;color:var(--green);
+  border-radius:5px;padding:7px 15px}
+button{cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--green)}
+button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+#terms{flex:1;min-width:205px;color:var(--ink)}
+#clear{padding:7px 0;color:var(--green);background:none;border:0}
+.status{justify-content:space-between;margin:9px 0 18px;color:var(--muted);font-size:13px}
+#result{font-weight:bold;color:var(--green)}
+h2{font-size:24px;margin:18px 0 12px;display:flex;align-items:center;gap:15px}
+h2:after{content:"";height:1px;background:var(--line);flex:1}
+h2 span{font:14px "Microsoft YaHei",sans-serif;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+article{padding:19px 23px 21px;background:#fff;border:1px solid var(--line);border-radius:6px;
+  overflow-wrap:anywhere;break-inside:avoid}
+header{color:var(--muted);font-size:13px;flex-wrap:wrap;gap:6px 14px}
+header b{color:var(--accent)}
+[data-group=photo] b,[data-group=video] b{color:var(--green)}
+h3{font-size:21px;line-height:1.54;margin:9px 0 7px}
+h3 a{color:var(--ink)}
+h3 a span{font:15px sans-serif;color:var(--green)}
+article p{color:#334e4d;font-size:15px;line-height:1.85}
+article p+small{border-top:1px solid #e4ebe8;padding-top:8px;margin-top:9px}
+[data-group=headline] h3{font:600 16px/1.7 "Microsoft YaHei",sans-serif}
+[data-group=headline] b{color:var(--muted);font-weight:normal}
+#empty{padding:32px;text-align:center;background:#fff;border:1px solid var(--line)}
+footer{border-top:1px solid var(--line);padding-top:14px;margin-top:26px;color:var(--muted);font-size:14px}
+@media print{
+  @page{margin:14mm}
+  body{background:#fff;color:#102d30;font-size:10pt}
+  main{max-width:none;padding:0}
+  .tools,.mast svg,aside a,#empty{display:none}
+  .mast{padding:0 0 4mm;background:white}
+  .mast *{color:var(--ink)!important}
+  aside{padding-left:6mm}
+  h1{font-size:22pt;margin:3mm 0}
+  .mast p,li,li small,aside small,.status,small,header,footer{font-size:9pt}
+  li{padding:0 3mm}
+  ul,.status,footer{break-inside:avoid}
+  .status{display:block}
+  h2{break-after:avoid;font-size:14pt}
+  .grid{display:block}
+  article{padding:3mm 0;border:0;border-top:1px solid var(--line);border-radius:0}
+  h3,[data-group=headline] h3{font-size:12pt;margin:1mm 0}
+  article p{font-size:10pt}
+  article p+small{padding:0;margin-top:1mm;border:0}
+  article:after{content:attr(data-url);color:#526969;display:block;font:8pt/1.4 monospace}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="mast">
+  <div><div class="brand">$mark<strong>知危鉴</strong><span>事件跟踪简报</span></div>
+  <h1>甘肃会宁地震 · 现场与进展</h1>
+  <p>2026 年 12 月 14 日 05:13　甘肃省白银市会宁县　·　时间均为北京时间</p></div>
+  <aside><b>$count</b> 条公开出处<small>生成于 $stamp</small>
+  <a href="$online" target="_blank" rel="noopener noreferrer">回到工作台查新进展 ↗</a></aside>
+</div>
+<ul aria-label="来源及最近成功读取时间">$statuses</ul>
+<div class="tools" hidden>
+  <div class="filters" role="group" aria-label="筛选资料">
+    <button data-filter="all" aria-pressed="true">全部</button>
+    <button data-filter="photo" aria-pressed="false">图集</button>
+    <button data-filter="video" aria-pressed="false">视频</button>
+    <button data-filter="note" aria-pressed="false">其他摘编</button>
+    <button data-filter="headline" aria-pressed="false">仅有标题</button>
+  </div>
+  <input id="terms" type="search" placeholder="搜地点、来源、日期或关键词" aria-label="在简报内检索" maxlength="90">
+  <button id="clear">清除</button>
+  <button id="print">打印所选</button>
+</div>
+<div class="status">
+  <span>上方时间为栏目最近成功读取时间。文件不会自动更新，点击标题联网查看原文。</span>
+  <span id="result" role="status"></span>
+</div>
+<p id="empty" hidden>没有匹配项。可清除筛选，或改用村名、来源等关键词。</p>
+<section>
+  <h2>当地情况<span>按发布时间排列</span></h2>
+  <div class="grid">$highlights</div>
+</section>
+<section>
+  <h2>更多标题<span>按来源分组，内容待核对</span></h2>
+  <div class="grid">$headlines</div>
+</section>
+<footer>相同原文只显示一次。摘编保留来源和统计时点，新增栏目标题可能是转载或缩略标题。链接日期取自报道网址，未标年的月日按原栏目保留。图集与视频在发布方页面查看。</footer>
+</main>
+<script>
+"use strict";
+const field = document.querySelector("#terms");
+const tabs = [...document.querySelectorAll("[data-filter]")];
+const records = [...document.querySelectorAll("article")];
+const normalize = s => s.normalize("NFKC").toLowerCase().replace(/[\s·•“”./-]/g, "");
+let chosen = "all";
+for (const card of records) card.dataset.url = card.querySelector("a").href;
+const index = records.map(card => normalize(card.textContent));
+for (const tab of tabs) {
+  const k = tab.dataset.filter;
+  const n = records.filter(card => k === "all" || k === card.dataset.group).length;
+  tab.hidden = !n;
+  tab.textContent += " " + n;
+  tab.onclick = () => {chosen = k; filter();};
+}
+function filter() {
+  const words = field.value.split(/\s+/).map(normalize);
+  let visible = 0;
+  for (const tab of tabs) tab.setAttribute("aria-pressed", String(tab.dataset.filter === chosen));
+  records.forEach((card, i) => {
+    const show = (chosen === "all" || chosen === card.dataset.group) && words.every(w => index[i].includes(w));
+    card.hidden = !show;
+    if (show) visible++;
+  });
+  for (const section of document.querySelectorAll("section")) section.hidden = !section.querySelector("article:not([hidden])");
+  document.querySelector("#result").textContent = "当前显示 " + visible + " / " + records.length + " 条";
+  document.querySelector("#empty").hidden = !!visible;
+  document.querySelector("#print").disabled = !visible;
+}
+field.oninput = filter;
+document.querySelector("#clear").onclick = () => {field.value = ""; chosen = "all"; filter(); field.focus();};
+document.querySelector("#print").onclick = () => window.print();
+filter();
+document.querySelector(".tools").hidden = false;
+</script>
+</body>
+</html>
