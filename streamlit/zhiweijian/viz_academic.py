@@ -59,11 +59,11 @@ from disaster_history import CATEGORIES, filter_events, load_events
 # --------------------------------------------------------------------------
 # 配置项
 # --------------------------------------------------------------------------
-# 主边界源：自然资源部标准地图（审图号 GS(2020)4619）省级面（本机绝对路径）。
-# Streamlit Cloud 等云端不存在该路径时自动降级：缓存 → DataV 在线 → warning。
-BOUNDARY_PATH = r"E:\ATAIFEN\SHUJU\中国标准地图-审图号GS(2020)4619号-shp格式\省级行政区.shp"
+# 主边界源：自然资源部标准地图（审图号 GS(2020)4619）省级面（可选环境变量）。
+# 未配置本地文件时自动降级：缓存 → DataV 在线 → warning。
+BOUNDARY_PATH = os.environ.get("ZWJ_BOUNDARY_PATH", "")
 # 国界线（GBCODE 61010 已定国界含九段线 / 26080 南海群岛岸线），叠加在省面之上
-BOUNDARY_LINES_PATH = r"E:\ATAIFEN\SHUJU\中国标准地图-审图号GS(2020)4619号-shp格式\国界线.shp"
+BOUNDARY_LINES_PATH = os.environ.get("ZWJ_BOUNDARY_LINES_PATH", "")
 
 _DATAV_URL = "https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json"
 _CACHE_FILE = os.path.join(
