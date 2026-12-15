@@ -4,19 +4,30 @@ from urllib.parse import urlencode
 OBS = "https://www.news.cn/politics/20261214/4a6b51a8da554b37ae96e644cf9299b7/c.html"
 USGS = "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u61t/"
 GALLERY = "https://www.news.cn/politics/20261215/2212cf89a2fe44ca956d9df29a98130b/c.html"
+AERIAL = "https://www.gs.chinanews.com.cn/news/2026/12-15/398898.shtml"
 EXTRACTOR = "https://zhihu-disaster-case-extractor-kqojwnlr7fdrzhesgew7ma.streamlit.app/?mode=reports&event="
 APP = "https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/"
 FEEDS = {
     "mem": ("应急管理部 · 工作动态", "https://www.mem.gov.cn/xw/yjglbgzdt/"),
     "gs": ("甘肃省地震局", "https://www.gsdzj.gov.cn/"),
+    "news": ("中新网甘肃 · 本地报道", "https://www.gs.chinanews.com.cn/"),
     "reports": ("应急管理部 · 调查报告", "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/"),
 }
 
 # Publication times and reporting cutoffs serve different purposes. All times Beijing.
 UPDATES = (
+    ("2026-12-16 01:39", "视频", "从伤员救治到安置点保障", "央视网",
+     "这段报道回顾 14 日夜间至 15 日的医疗救治、人员安置和设施修复。16 日凌晨是报道发布时间，所述进展发生在此前。",
+     "https://news.cctv.com/2026/12/16/ARTIWtxkBP96ZxK0Og8xrLVx261215.shtml"),
+    ("2026-12-15 22:18", "图集", "从空中看柳家岔村安置点", "中新网甘肃",
+     "中新社记者李亚龙 15 日拍摄的航拍照片记录了会宁县老君坡镇柳家岔村的帐篷布置。图注中的物资调拨量涉及多个地区，无法从照片中直接计数。",
+     AERIAL),
     ("2026-12-15 21:15", "救援", "四支救援队伍的安置进展", "应急管理部",
      "截至 15 日 8 时，通报涉及的四支安全生产应急救援队伍搭建了 26 顶帐篷，设置了 116 张床铺，并协助清障、供电和供暖。统计范围限于这四支队伍。",
      "https://www.mem.gov.cn/xw/yjglbgzdt/202612/t20261215_742858.shtml"),
+    ("2026-12-15 20:19", "交通", "震中三个乡镇的村道通行进展", "央视网",
+     "据 15 日 14 时的情况，震区中心三个乡镇的村道及村组道路已经畅通，部分背阴路段当时仍有结冰。通行情况需查当地最新发布。",
+     "https://news.cctv.com/2026/12/15/ARTI1AUAzs1aqKrOrZY7JRNw261215.shtml"),
     ("2026-12-15 19:24", "视频", "谢家岔村开始搭建活动板房", "新华社",
      "15 日下午，会宁县老君坡镇谢家岔村安置点已搭起 4 间活动板房。报道中的 100 间是该安置点预计搭建的总量。",
      "https://www.news.cn/politics/20261215/92105aac9b504a4e80b6c64462ee9af8/c.html"),
@@ -32,6 +43,9 @@ UPDATES = (
     ("2026-12-15 09:52", "图集", "柳家岔村安置点的夜晚", "新华社",
      "从帐篷里的取暖设备到餐食供应，记者记录了会宁县老君坡镇一个安置点的首夜。图文中也能看到救援人员和通信保障车辆抵达的经过。",
      "https://www.news.cn/20261215/0d7586117ec5490fbe2431fe3774db4c/c.html"),
+    ("2026-12-14 23:59", "供电", "安置点的帐篷如何接电", "新华社",
+     "据国网甘肃省电力公司，会宁震区在 14 日 22 时 15 分前恢复供电。报道具体记录了柳家岔村集中安置点 35 顶帐篷的接电工作。",
+     "https://www.news.cn/local/20261214/7d5ec8b65cf04ec3b33036cf659e96cf/c.html"),
     ("2026-12-14 17:00", "救援", "首批中央救灾物资抵达会宁", "应急管理部",
      "当日 16 时，首批中央救灾物资抵达灾区。到达、发放和实际使用是三个不同的时间点。",
      "https://www.mem.gov.cn/xw/yjglbgzdt/202612/t20261214_742638.shtml"),

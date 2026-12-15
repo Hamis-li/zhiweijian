@@ -7,12 +7,13 @@ from pathlib import Path
 import streamlit as st
 
 from watch_feeds import matching_reports, matches_quake, read_channels
-from watch_sources import (EXTRACTOR, FEEDS, GALLERY, OBS, REPORTS, UPDATES, USGS,
+from watch_export import FOLLOW, source_csv, sources, watchlist
+from watch_sources import (AERIAL, EXTRACTOR, FEEDS, GALLERY, OBS, REPORTS, UPDATES, USGS,
                            editorial_rows, search_links)
 from zhengzhou_report import REPORT
 
 HERE = Path(__file__).parent
-OPTIONS = ("会宁地震", "跟进通报", "查其他事件", "调查报告")
+OPTIONS = ("会宁地震", "通报与报道", "查其他事件", "调查报告")
 
 
 def _link(url, label, cls=""):
@@ -40,6 +41,7 @@ def event_header(photo):
         同一次地震，{_link(USGS + 'origin/detail', 'USGS')} 记录为 Mww 5.4，位置为 35.844°N、105.368°E。</p>
         <div class="w-actions">
           {_link(GALLERY, '新华社现场图集', 'w-cta')}
+          {_link(AERIAL, '安置点航拍')}
           {_link(current['查新闻'], '搜最新报道')}
           {_link(current['找图片'], '搜现场图片')}
         </div>
@@ -85,22 +87,40 @@ def source_status(key, snap):
     return f'<div class="w-source">{_link(url, origin)}<span>{info}</span></div>'
 
 
-def _entries(rows):
-    return '<div class="w-list">' + "".join(
-        f'<div><time>{escape(date)}</time>{_link(url, title)}</div>'
-        for date, title, url in rows
-    ) + '</div>'
+def _entries(rows, labels=None):
+    content = []
+    notes = {u: (kind, heading, summary) for _, kind, heading, _, summary, u in UPDATES} if labels else {}
+    for date, title, url in rows:
+        meta = ""
+        if labels is not None:
+            agency, basis, _, status = labels[url]
+            meta = f"<small>{escape(agency)} · {basis} · {status}</small>"
+            if url in notes:
+                kind, heading, summary = notes[url]
+                meta += (f'<p class="w-note"><b>{escape(kind)}　{escape(heading)}</b>'
+                         f'{escape(summary)}</p>')
+        content.append(f'<div><time>{escape(date)}</time><div>{_link(url, title)}{meta}</div></div>')
+    return '<div class="w-list">' + "".join(content) + '</div>'
+
+
+def _save_sources(rows, labels, focus=False):
+    name = "会宁地震跟踪" if focus else "检索结果"
+    st.download_button(f"下载 {len(rows)} 条{name}出处 CSV", source_csv(rows, labels),
+                       file_name=f"知危鉴-{name}出处.csv", mime="text/csv", on_click="ignore",
+                       key="follow_sources" if focus else "search_sources",
+                       icon=":material/download:")
 
 
 @st.fragment(run_every=600)
 def _latest():
     left, right = st.columns([4, 1], vertical_alignment="center")
-    left.subheader("会宁地震 · 公开通报")
-    refresh = right.button("刷新通报", key="watch_now", icon=":material/refresh:", width="stretch")
-    st.caption("页面打开时每 10 分钟检查以下两个公开栏目。手动刷新间隔 30 秒。按标题匹配，原文需自行核对。")
+    left.subheader("会宁地震 · 通报与本地报道")
+    refresh = right.button("刷新栏目", key="watch_now", icon=":material/refresh:", width="stretch")
+    st.caption("页面打开时每 10 分钟检查两个部门栏目和一个地方新闻首页。手动刷新间隔 30 秒。按标题匹配，原文需自行核对。")
     with st.spinner("正在核对公开栏目…"):
-        updates = read_channels(("mem", "gs"), refresh)
-    links = [("查看现场图集", GALLERY), ("核对震中数据", OBS), ("查更多报道", search_links("会宁 地震")["查新闻"])]
+        updates = read_channels(FOLLOW, refresh)
+    links = [("新华社现场图集", GALLERY), ("安置点航拍", AERIAL), ("核对震中数据", OBS),
+             ("查更多报道", search_links("会宁 地震")["查新闻"])]
     _block('<div class="w-actions">' + "".join(_link(url, title) for title, url in links) + '</div>')
     for key, snap in updates.items():
         _block(source_status(key, snap))
@@ -120,7 +140,11 @@ def _latest():
                     _block(_entries(rows[6:]))
         elif not snap.failed:
             st.caption("本次读取的栏目首页中未匹配到会宁及周边地震标题。")
-    st.caption("只显示原栏目提供的日期精度。月日未标年份时，请打开原文确认。网络中断时，仍可阅读带有统计时点的摘编。")
+    st.caption("中新网甘肃的日期取自文章链接。未标年份的月日按原栏目保留。请打开原文核对发布时间、拍摄地点与统计范围。")
+    saved = watchlist(updates)
+    if saved:
+        st.caption("下载中合并以上栏目命中的标题与本版摘编，按原文链接去重。保留最近成功读取时间和来源状态。")
+        _save_sources(saved, sources(updates), focus=True)
 
 
 def _set_query(value):
@@ -134,7 +158,7 @@ def _find_event():
     terms = st.text_input("检索词", placeholder="如　渭南 地震　或　郑州 暴雨", max_chars=90,
                           label_visibility="collapsed", key="watch_query")
     with st.container(horizontal=True):
-        for label in ("会宁 地震", "西吉 地震", "渭南 地震", "郑州 暴雨", "积石山 地震"):
+        for label in ("会宁 地震", "柳家岔村 航拍", "西吉 地震", "渭南 地震", "郑州 暴雨", "积石山 地震"):
             st.button(label, on_click=_set_query, args=(label,), key="quick_"+label)
     if not terms.strip():
         return
@@ -142,17 +166,28 @@ def _find_event():
     _block('<div class="w-actions">' + "".join(_link(link, title, "w-cta" if i == 0 else "")
            for i, (title, link) in enumerate(links.items())) + '</div>')
     st.caption("站外结果可能包含旧闻、转发或异地图片。请核对报道日期、拍摄地和原始署名。")
-    refresh = st.button("重新检查栏目", key="search_now", icon=":material/refresh:")
+    tools, detail = st.columns([1, 3], vertical_alignment="center")
+    refresh = tools.button("重新检查栏目", key="search_now", icon=":material/refresh:")
     with st.spinner("正在读取公开栏目…"):
         updates = read_channels(FEEDS, refresh)
-    result = []
-    for key, snap in updates.items():
-        _block(source_status(key, snap))
-        result.extend((item.published, item.title, item.url) for item in snap.rows)
+    successes = sum(not snap.failed for snap in updates.values())
+    retained = sum(bool(snap.failed and snap.rows) for snap in updates.values())
+    status = f"本次可用栏目 {successes} / {len(updates)}"
+    if retained:
+        status += f"　·　另有 {retained} 个栏目保留上次结果"
+    with detail.expander(status + "　·　查看来源和读取时间"):
+        for key, snap in updates.items():
+            _block(source_status(key, snap))
+    result = [(item.published, item.title, item.url) for snap in updates.values() for item in snap.rows]
     stories, context = editorial_rows()
     result = list(matching_reports(result + list(REPORTS) + stories, terms, context))
     if result:
-        _block(_entries(result))
+        labels = sources(updates)
+        heading, export = st.columns([3, 2], vertical_alignment="center")
+        heading.subheader(f"找到 {len(result)} 条资料")
+        with export:
+            _save_sources(result, labels)
+        _block(_entries(result, labels))
     else:
         st.info("在可用的栏目首页和摘编中未匹配到资料。可调整关键词或用上方入口查找报道与影像。")
     st.caption("每 10 分钟检查一次栏目。离开本页后停止检查。不向读者发送通知。")
@@ -219,7 +254,7 @@ def watch(dark=False):
         st.session_state.watch_query = query
     section = st.radio("事件跟踪视图", OPTIONS, key="watch_view", horizontal=True,
                        label_visibility="collapsed")
-    if section == "跟进通报":
+    if section == "通报与报道":
         _latest()
         with st.expander("查看有明确统计时点的摘编"):
             _block(event_digest())

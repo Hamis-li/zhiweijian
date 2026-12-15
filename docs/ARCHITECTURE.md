@@ -34,7 +34,7 @@ flowchart LR
 | `app.py`、`studio.py`、`public_routes.py` | 桌面侧栏、明暗模式和首次打开时的公开定位。只接受已知专题和合法的路线组合 | 用两个同为 17 时的节点链接分别打开雨量和地铁记录。重复参数或未知编号回到首页 |
 | `reader.py`、`reader*.js`、`reader.css`、`brief.js` | 由 Streamlit Components v2 渲染专题。浏览器筛选、放大、对照和生成带引用的 HTML。较大的其他专题图件按需加载 | 在搜索中输入“舟曲”，核对两条记录、一篇专题。对照简报中的引用应可独立使用 |
 | `dossiers.py`、`zhengzhou_report.py`、`art/` | 关联编纂编号，分开描述调查依据与编者问题。保留北京时、约时、观测区间和原文页码 | 检查正文页与 PDF 文件页相差两页。摄影、插画、模型和遥感影像分别注明 |
-| `watch_sources.py`、`watch_feeds.py`、`watch_ui.py`、`public_http.py` | 带日期摘编，白名单栏目解析，按站点缓存，按地点与事件查标题，导出报告出处 | 单一数据源中断后仍显示其他结果。未成功读取时不能生成虚假时间 |
+| `watch_sources.py`、`watch_feeds.py`、`watch_export.py`、`watch_ui.py`、`public_http.py` | 带日期摘编，白名单栏目解析，按站点缓存，按地点与事件查标题，导出报告出处 | 单一数据源中断后仍显示其他结果。未成功读取时不能生成虚假时间 |
 | `disaster_history.py`、`history_ui.py`、`viz_academic.py`、`quake_archive.py` | 编纂记录、历史样本和地区分布。正式对比使用一致的来源和时间范围 | 缺测保留空值。导出数据的边界与筛选保持一致 |
 | `data_online.py`、`live_ui.py`、`weather_ui.py` | 近七日地震、地图图层、最佳路径、地理编码与城市天气 | 空数据、网络中断与正常零值分开显示。手动选择历史样本后明确显示覆盖范围 |
 | `case_ui.py`、`case_review.py`、`case_vault.py` | 待审包、出处比对、人工确认、撤回、回执与加密版本 | [按应用说明复验](../streamlit/zhiweijian/README.md)。个人笔记不会传给公开阅读器 |

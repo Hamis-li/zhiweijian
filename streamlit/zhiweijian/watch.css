@@ -71,3 +71,12 @@
 .watch .w-hero:has(.w-map[open]) .w-text {display:none}
 .watch .w-hero:has(.w-map[open]) figure {border-left:0}
 .watch .w-hero figcaption {margin-top:6px}
+.watch .w-list small {display:block;color:var(--muted);font:13px/1.6 var(--zw-body);margin-top:4px}
+.watch .w-list>div>div {min-width:0;overflow-wrap:anywhere}
+.watch .w-text .w-actions {column-gap:clamp(12px,1.4vw,22px)}
+:is([data-testid=stMain],#field) .watch .w-list .w-note {
+  margin-top:10px;padding:11px 16px;border-left:3px solid var(--accent);
+  color:var(--body);background:var(--paper);font:14px/1.8 var(--zw-body)
+}
+.watch .w-note b {display:block;color:var(--ink);font-weight:600;margin-bottom:4px}
+.st-key-search_sources {margin-left:auto}

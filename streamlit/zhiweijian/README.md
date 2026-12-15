@@ -4,7 +4,7 @@
 
 ## 先试三件事
 
-1. 打开[会宁地震](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?story=huining-2026)，对照国内测定、USGS 图件和现场图集。切换到「跟进通报」查看本次读取时间，再用「查其他事件」查询不同地点。标题检索只覆盖所列公开栏目与精选条目。
+1. 打开[会宁地震](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?story=huining-2026)，对照国内测定、USGS 图件和现场图集。切换到「通报与报道」查看三处来源各自的读取状态，下载带有日期说明的出处 CSV，再用「查其他事件」查询不同地点。标题检索只覆盖所列公开栏目与精选条目。
 2. 打开[郑州暴雨照片](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?case=zhengzhou-2021&section=photos)，放大街面影像，点「回到这条观测记录」并核对原文页码。17 时记录按雨量时段结束时间排列。按方向键查看相邻事件，留意下一条的约时标识。
 3. 在首页检索“舟曲”，对照专题和编纂记录的数量。进入双案对照，选择两篇不同资料，下载 HTML 简报，打开打印预览。个人材料请在「材料工作台」另行管理。
 
