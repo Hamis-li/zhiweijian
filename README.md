@@ -1,86 +1,81 @@
-# 知危鉴 ZhiWeiJian · 应急风险预警与案例复盘平台
+# 知危鉴　｜　灾害调查与复盘
 
-**主品牌：知危鉴 ZhiWeiJian**　|　**案例复盘模块 —— 应急案例智能处理助手**
+[**进入在线工作台**](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/)　·　[**查看应用源码**](streamlit/zhiweijian/)　·　[设计与调研](docs/产品顶层设计.md)　·　[数据与署名](docs/资料与影像.md)　·　[运行与部署](GIT_PUSH.md)
 
-面向应急管理"知危"与"鉴验"场景的智能平台。在原 Coze 知识问答智能体基础上升级：
-保留**案例知识卡片**核心教育能力，新增**多维风险识别 + 分级预警机制 + 态势仪表盘**，
-形成"数据 → 风险识别 → 预警分级 → 态势展示 → 案例复盘 → 决策支持"闭环。
+从一张现场照片、一段通报或一次观测出发，追到原文、原页和统计时点。为电脑浏览器设计，公开资料无需登录。平台用于资料研读与教学，紧急情况请以主管部门的最新发布为准。
 
-> 投稿目标：WorkBuddy「1024 造物挑战」程序员节应用创作大赛（在线作品托管）。
+[![知危鉴桌面工作台，含会宁地震跟踪和郑州暴雨专题](docs/desk.png)](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/)
 
-## 品牌与定位
-- 主品牌 **知危鉴**：风险识别 / 预警 / 态势感知统一入口。
-- **案例复盘模块**：灾害案例检索与知识卡片（教育场景），作为知危鉴的内容/知识引擎子模块。
-- 目标用户：应急管理部门（决策）、监测操作员、科研/分析师、公众/企业（预警订阅与应急指南）。
+## 两种读法
 
-## 功能模块
-| 模块 | 说明 |
-|---|---|
-| 仪表盘 | 多源监测指标总览、风险指数、预警 KPI、趋势图 |
-| 风险识别 | 按灾害类型多维度加权，自动定级（蓝/黄/橙/红）+ 处置建议 |
-| 预警中心 | 监测指标 × 可配置规则 → 实时匹配分级预警 |
-| 案例复盘 | 关键词检索标准化案例知识卡片（概况/风险因素/措施/教训） |
+### 追踪一场正在发展的事件
 
-## 技术架构
-- **前端**：原生 Web 单页（ECharts）可一键托管；可平滑演进为 React+Vite+TS 组件化。
-- **后端**：Python 3.11 + FastAPI（异步、OpenAPI），模块：数据接入 / 风险引擎 / 预警规则 / 案例检索。
-- **数据**：内置样例 → 可扩展为 PostgreSQL + TimescaleDB（时序）+ Redis（实时/缓存）+ 向量库（案例 RAG）。
-- **接口**：REST（OpenAPI 3.0），可加 WebSocket 推送预警。
-- **安全**：网关鉴权限流、最小权限角色、来源溯源与数据合规、推送通道白名单。
+[**甘肃会宁地震**](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?story=huining-2026)　·　[继续查通报](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?story=updates)　·　[查其他事件](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?story=search)
 
-## 目录结构
+2026 年 12 月 14 日，会宁县发生地震。先核对国内测定参数和 USGS 事件编号，再打开[新华社现场图集](https://www.news.cn/politics/20261215/2212cf89a2fe44ca956d9df29a98130b/c.html)看安置点的通信、供电和生活情况。不同地区的图注分开阅读。应急管理部提到的帐篷与床铺数，统计对象是[通报明确列出的救援队伍](https://www.mem.gov.cn/xw/yjglbgzdt/202612/t20261215_742858.shtml)。
+
+页面打开期间，每 10 分钟检查公开栏目。可以手动刷新，查看来源、最近成功读取时间和新匹配的标题。试试搜“谢家岔村 板房”或“西吉 红庄村”。页面关闭后停止检查。检索其他地名时，可主动前往站外找新闻、图片与政府通报。
+
+<details>
+<summary><b>直接在 GitHub 读现场记录与原文</b>　｜　2026 年 12 月 15 日摘编</summary>
+
+| 现场 | 读图和核对的重点 |
+| --- | --- |
+| [老君坡镇谢家岔村 · 新华社视频](https://www.news.cn/politics/20261215/92105aac9b504a4e80b6c64462ee9af8/c.html) | 15 日下午安置点已搭起 4 间板房。100 间是预期总量 |
+| [会宁县柳家岔村 · 新华社视频](https://www.news.cn/20261215/6b45502de493409d94b38282e76b531d/c.html) | 雨雪一度影响运输。15 日记者记录到物资进村、开始发放 |
+| [静宁县 · 新华网图集](https://www.news.cn/photo/20261215/43f4a7a07dd5475dab76c098ea84758c/c.html) | 首张的货车从静宁县出发，拍摄地与物资目的地不同 |
+| [甘肃省地震局工作通报](https://www.gsdzj.gov.cn/info/1026/30731.htm) | 截至 15 日 11 时的余震统计，此后需查该局后续通报 |
+| [国内测定消息](https://www.news.cn/politics/20261214/4a6b51a8da554b37ae96e644cf9299b7/c.html) · [USGS 估计烈度图](streamlit/zhiweijian/art/huining-usgs-v5.jpg) | 同一次地震，两家机构的参数各自保留。图件署名 USGS / NEIC，ShakeMap v5，图上时刻为 UTC |
+
+后续公开资料可查[甘肃省地震局](https://www.gsdzj.gov.cn/)与[应急管理部](https://www.mem.gov.cn/xw/yjglbgzdt/)。
+
+</details>
+
+[![会宁地震参数与现场图集，右侧为 USGS 估计烈度图](docs/event.png)](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?story=huining-2026)
+
+### 用当时的影像对照事后的调查
+
+[**郑州“7·20”现场影像**](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?case=zhengzhou-2021&section=photos)　·　[调查报告目录](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?story=reports)　·　[国务院灾害调查组报告 PDF](https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/202201/P020220121639049697767.pdf)
+
+照片页面标注的时间是 2021 年 7 月 20 日 16 时 59 分。此时郑州国家气象站正在记录怎样的降雨？打开[17 时雨量记录](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?case=zhengzhou-2021&node=0720-1700-rain)，再切到[约 17 时的地铁记录](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?case=zhengzhou-2021&node=0720-1700-metro)。两个时刻对应不同地点、时间精度和报告页码。专题保留 5 条线、24 个节点和 6 项调查分析。
+
+[![郑州暴雨当天与次日的两个现场，照片作者 Walter Grassroot 与 Wzl19371，CC BY-SA 4.0](docs/photos.png)](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?case=zhengzhou-2021&section=photos)
+
+照片来自 [Walter Grassroot 的郑州洪涝记录](https://commons.wikimedia.org/wiki/File:20210720_Zhengzhou_Floods.jpg)和 [Wzl19371 拍摄的嵩山北路](https://commons.wikimedia.org/wiki/File:Damaged_Songshan_Road_in_Zhengzhou_after_Floods.jpg)，遵循 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。首图为专题插画。图件署名和版本见[影像说明](docs/资料与影像.md)。
+
+<details>
+<summary><b>直接对读郑州现场、当时报道和报告原页</b>　｜　2021 年 7 月 20 日前后</summary>
+
+| [7 月 20 日 16:59 的街面](streamlit/zhiweijian/art/zhengzhou-20210720.jpg) | [7 月 21 日的嵩山北路](streamlit/zhiweijian/art/zhengzhou-songshan.jpg) |
+| --- | --- |
+| ![雨中的道路积水与护栏](streamlit/zhiweijian/art/zhengzhou-20210720.jpg) | ![次日嵩山北路路边的杂物](streamlit/zhiweijian/art/zhengzhou-songshan.jpg) |
+| Walter Grassroot 摄，Cheetahze 校正及裁切，CC BY-SA 4.0 | Wzl19371 摄，CC BY-SA 4.0 |
+
+这两张照片来自不同地点。照片可呈现可见的积水与道路状况。雨量应查[气象站的时段记录，正文第 3 页](https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/202201/P020220121639049697767.pdf#page=5)。同一时段的[地铁记录见正文第 13 页](https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/202201/P020220121639049697767.pdf#page=15)。若浏览器没有自动定位，分别跳到 PDF 文件第 5、15 页。
+
+另一个拍摄点见[新华社的郑州东站图集](https://www.news.cn/photo/2021-07/21/c_1127676227.htm)。对照[救援记录](https://www.mem.gov.cn/xw/jyll/202107/t20210723_392722.shtml)时，请分别确认图片日期与发布日。
+
+</details>
+
+## 可以带走什么
+
+| 入口 | 可操作的内容 |
+| --- | --- |
+| [双案对照](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?case=zhouqu-2010&compare=jishishan-2023) | 从 6 篇专题中选择两篇，比较经过和来源，导出可打印的 HTML 简报。专题、影像和时间节点可生成单独的公开链接 |
+| 案例检索 | 按地名、灾种、日期或编号检索 71 条编纂记录。搜索“舟曲”可以核对同一事件的两条出处 |
+| [调查报告](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?story=reports) | 按地点、类型或发布年份过滤应急管理部目录，下载带原始链接的 CSV |
+| 地震目录与态势地图 | 查 USGS 近七日目录，或手动切换为 15,407 条历史样本。筛选后下载 CSV 或 GeoJSON。仅有历史日期时不会冒充实时监测 |
+| [材料工作台](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?workspace=review) | 从[案例资料助手](https://zhihu-disaster-case-extractor-kqojwnlr7fdrzhesgew7ma.streamlit.app/?mode=reports&event=zhengzhou)导入待审 JSON。逐条核对，可撤回、导出审核回执及保存加密备份 |
+
+**资料范围**　历史地震样本覆盖 2000-01-01 至 2026-10-26（UTC），东经 70°–140°、北纬 15°–55°，M≥4.5。记录数受收录范围和多来源影响。缺失不按零统计。新闻链接和栏目检索不保证穷尽，发布日期与发生时间请分别核对。
+
+## 本机运行
+
+在仓库根目录执行以下命令。可使用 Python 3.12 和独立虚拟环境。
+
+```bash
+python -m pip install -r streamlit/zhiweijian/requirements.txt
+python -m streamlit run streamlit/zhiweijian/app.py
 ```
-zhiweijian/
-├── frontend/
-│   └── index.html          # 可上线演示单页（ECharts + 内置示例数据）
-├── backend/
-│   ├── requirements.txt
-│   ├── run.py
-│   └── app/
-│       ├── main.py                  # FastAPI 入口
-│       ├── models/schemas.py        # Pydantic 契约（前后端字段一致）
-│       ├── services/engine.py       # 风险识别 + 预警匹配 + 案例检索引擎
-│       ├── data/sample_data.py      # 样例案例/指标/规则（可替换为数据库）
-│       └── routers/api.py          # REST 路由
-└── docs/
-    ├── ARCHITECTURE.md
-    └── API.md
-```
 
-## 快速启动
-
-### 方式 A：Docker 一键全栈（推荐，可托管上线）
-```
-cd zhiweijian
-docker compose up -d --build
-# → http://localhost:8080  （Nginx 单端口：前端演示页 + 反代 /api 到 FastAPI）
-```
-
-### 方式 B：纯静态演示页（最简，双击/托管即可）
-浏览器打开 `frontend/index.html`。内置示例数据可离线运行；
-若部署到 Nginx 反代链路（方式 A），页面自动 `fetch /api` 拉取后端真实数据，失败则回退内置数据。
-
-### 方式 C：本地开发（无 Docker）
-```
-cd zhiweijian/frontend && python -m http.server 5173   # 演示页
-cd zhiweijian/backend  && uvicorn app.main:app --port 8000  # API + /docs
-```
-
-### Makefile 常用命令
-`make up` / `make down` / `make logs` / `make test`（见 `Makefile`）
-
-## 接口速览
-| 方法 | 路径 | 说明 |
-|---|---|---|
-| GET | /api/health | 健康检查 |
-| GET | /api/cases?keyword=&top_k= | 案例知识卡片检索 |
-| GET | /api/monitor/metrics | 监测指标 |
-| GET | /api/monitor/rules | 预警规则 |
-| GET | /api/monitor/alerts | 实时匹配预警事件 |
-| POST | /api/risk | 多维风险识别（定级+建议） |
-
-## 开发与维护
-- 前端演示数据在 `frontend/index.html` 的 `METRICS/RULES/CASES` 区，可改；接真实后端时改为 fetch `/api`。
-- 后端样例数据在 `backend/app/data/sample_data.py`，扩展案例/规则/指标在此。
-- 引擎逻辑集中在 `backend/app/services/engine.py`，权重/阈值可参数化扩展。
-- 详见 `docs/ARCHITECTURE.md`、`docs/API.md`。
+[应用说明](streamlit/zhiweijian/README.md)列出了测试、材料处理和备份方式。[技术结构](docs/ARCHITECTURE.md)说明数据来源、缓存和旧版示例的边界。网页在当前会话内处理上传材料，请勿上传身份信息、授权链接或未公开报告。搜索词和个人审核说明不会写入公开简报或分享链接。

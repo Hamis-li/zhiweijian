@@ -1,51 +1,51 @@
-# 知危鉴 ZhiWeiJian · 技术架构
+# 知危鉴的技术结构
 
-> 主品牌 **知危鉴**（唯一品牌）。
+[在线工作台](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/) · [产品调研与取舍](产品顶层设计.md) · [数据来源](资料与影像.md) · [部署和复验](../GIT_PUSH.md)
 
-## 1. 品牌与产品定位
-- 主品牌「知危鉴」：应急风险预警与态势感知平台。
-- 案例复盘模块：灾害案例检索 + 标准化知识卡片，承担"教育/复盘"场景，是知危鉴的知识与内容引擎。
-- 从纯 Coze 知识问答 → 升级为"数据 + 风险 + 预警 + 案例"闭环 Web 应用，可在线托管体验。
+## 从浏览器到资料
 
-## 2. 分层架构
-表现层(React/原生+TS+ECharts) → API 网关(Nginx, REST+WebSocket, 鉴权限流)
-→ 服务层(FastAPI: 数据接入 / 风险识别 / 预警规则 / 案例知识) → 消息(RabbitMQ)+缓存(Redis)
-→ 数据层(PostgreSQL 业务 / TimescaleDB 时序 / MinIO 对象 / 向量库 RAG) → 外部数据源与推送通道。
+当前演示由 [streamlit/zhiweijian/app.py](../streamlit/zhiweijian/app.py) 启动。界面先读取公开专题与本地影像。在线目录、天气和底图在用户进入相应功能后查询。用户无需预先配置数据库、模型服务或 API 令牌。
 
-> 当前交付为可演示原型：前端内置示例数据 + 后端 FastAPI + 内存数据，
-> 各层已按可扩展边界解耦，接真实数据源时替换 `data/` 与 `services/` 即可。
+```mermaid
+flowchart LR
+    A[浏览器入口] --> B[白名单解析与导航]
+    B --> C[专题阅读与双案对照]
+    B --> D[事件跟踪]
+    B --> E[检索与历史统计]
+    B --> F[地震、地图与天气]
+    B --> G[材料工作台]
+    H[只读档案与图件] --> C
+    H --> D
+    H --> E
+    I[固定公开栏目] --> D
+    J[在线目录和观测] --> F
+    K[个人导入] --> G
+    G -->|确认关联后仅在当前会话可见| E
+    C --> L[公开链接与简报]
+    G --> M[个人回执与加密备份]
+```
 
-## 3. 模块职责
-| 模块 | 职责 | 现状 / 演进 |
-|---|---|---|
-| 数据接入 | 多源采集、清洗、标准化、时空对齐 | 样例数据 → DB/流式 |
-| 风险识别 | 多维加权评分 → 分级 + 建议 | engine.risk_identify（权重可配） |
-| 预警机制 | 规则配置 + 阈值匹配 + 发布 | engine.match_alerts + RULES |
-| 态势可视化 | 仪表盘/地图/趋势/热力 | 前端 ECharts（可扩展天地图） |
-| 案例复盘 | 关键词/语义检索知识卡片 | engine.case_query（可接向量 RAG） |
-| 决策支持 | 风险报告、处置建议、时间线 | 后续扩展 |
+## 关键代码
 
-## 4. 接口规范（REST/OpenAPI）
-- `/api/health`、`/api/cases`、`/api/monitor/{metrics,rules,alerts}`、`/api/risk`
-- 统一 Pydantic 契约（`models/schemas.py`），前后端字段一致。
-- 文档：后端 `/docs`、`/openapi.json`。
+以下路径相对于 [应用目录](../streamlit/zhiweijian/)。
 
-## 5. 数据库设计（演进）
-- `cases`(id, title, date, location, level, summary, tags[], risk_factors[], measures[], lessons[], source)
-- `monitor_metrics`(region, hazard, metric, value, unit, ts) → TimescaleDB 时序
-- `alert_rules`(id, hazard, metric, threshold, op, upper, triggers, enabled)
-- `alert_events`(rule_id, region, value, level, ts, status)
-- `users/roles/audit`：账号、最小权限、审计日志
+| 模块 | 输入与职责 | 验证方式 |
+| --- | --- | --- |
+| `app.py`、`studio.py`、`public_routes.py` | 桌面侧栏、明暗模式和首次打开时的公开定位。只接受已知专题和合法的路线组合 | 用两个同为 17 时的节点链接分别打开雨量和地铁记录。重复参数或未知编号回到首页 |
+| `reader.py`、`reader*.js`、`reader.css`、`brief.js` | 由 Streamlit Components v2 渲染专题。浏览器筛选、放大、对照和生成带引用的 HTML。较大的其他专题图件按需加载 | 在搜索中输入“舟曲”，核对两条记录、一篇专题。对照简报中的引用应可独立使用 |
+| `dossiers.py`、`zhengzhou_report.py`、`art/` | 关联编纂编号，分开描述调查依据与编者问题。保留北京时、约时、观测区间和原文页码 | 检查正文页与 PDF 文件页相差两页。摄影、插画、模型和遥感影像分别注明 |
+| `watch_sources.py`、`watch_feeds.py`、`watch_ui.py`、`public_http.py` | 带日期摘编，白名单栏目解析，按站点缓存，按地点与事件查标题，导出报告出处 | 单一数据源中断后仍显示其他结果。未成功读取时不能生成虚假时间 |
+| `disaster_history.py`、`history_ui.py`、`viz_academic.py`、`quake_archive.py` | 编纂记录、历史样本和地区分布。正式对比使用一致的来源和时间范围 | 缺测保留空值。导出数据的边界与筛选保持一致 |
+| `data_online.py`、`live_ui.py`、`weather_ui.py` | 近七日地震、地图图层、最佳路径、地理编码与城市天气 | 空数据、网络中断与正常零值分开显示。手动选择历史样本后明确显示覆盖范围 |
+| `case_ui.py`、`case_review.py`、`case_vault.py` | 待审包、出处比对、人工确认、撤回、回执与加密版本 | [按应用说明复验](../streamlit/zhiweijian/README.md)。个人笔记不会传给公开阅读器 |
 
-## 6. 安全考虑
-- 传输 TLS；网关鉴权(JWT)+ 限流；RBAC 最小权限。
-- 数据合规：外部数据源授权与脱敏；来源溯源；AI 内容人工审核与幻觉约束。
-- 预警推送通道白名单；操作审计日志；敏感信息(身份证号等)不落明文。
+## 更新与失败处理
 
-## 7. 部署
-- 本地：`pip install -r requirements.txt; uvicorn app.main:app --port 8000`；前端静态托管。
-- 上线：Docker + docker-compose（frontend nginx + backend uvicorn + postgres + redis）；可扩展 K8s。
-- 一键演示：`python backend/run.py`。
+- 首页可从仓库内容直接构建。在线栏目和已核对摘编分别标注读取时间、发布时间与统计时点。外部新闻、图片搜索和公报检索通过用户主动点击打开，查询不会触发服务器下载任意用户网址。
+- 事件跟踪分站点并行读取。每个栏目单独校验来源、路径、日期和响应大小。成功结果可复用 10 分钟，手动刷新或失败重试至少间隔 30 秒。单一栏目超时保留上次成功的结果与原时间。首次失败时仅提供明确标注的摘编和原站链接。
+- 通报和跨事件查询使用 Streamlit 片段定时更新，页面关闭后停止。地震与天气的页面刷新也受上游发布和数据缓存影响。在线源故障不会把历史样本冒充为当前读数。
+- 浏览器中的搜索、专题和导出共享公开记录。分享地址只含读者所选的公开事件、视图或节点。待审记录存于个人会话，备份由浏览器加密。应用重启或断开会话前应保存个人进度。
 
-## 8. 开发计划
-需求分析 → 原型设计 → 功能实现（MVP 已交付）→ 测试部署 → 持续维护/数据接入。
+## 仓库里的其他示例
+
+`backend/` 中的 FastAPI 服务、`frontend/`、`web/` 和 Docker Compose 是独立示例。它们用于复现实验中的模拟数据、规则和接口。[API 说明](API.md)描述这套服务。Streamlit 桌面工作台可以独立运行，也不会根据示例规则发布公共预警。

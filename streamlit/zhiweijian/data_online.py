@@ -2,93 +2,213 @@
 
 - 地震：USGS（实时，全球）
 - 天气：Open-Meteo（在线地理编码 + 实时）
-- 清洗/格式化/整合 全部在线完成（无本地存储、无本地兜底数据）
-- 台风轨迹：NHC/NWS 在线端点（可达时用，不可达则该图层自动隐藏）
+- 在线请求失败时不自动替换数据。手动选择的历史样本由 quake_archive 独立读取。
+- 气旋轨迹：日本气象厅 2026 年历史最佳路径，无内置替补
 """
+import gzip
+import http.client
+import re
+import ssl
+import time
+import urllib.error
+import zlib
 from datetime import datetime, timezone
 from math import isfinite
 from typing import List, Optional
 import json
-import urllib.request, urllib.parse, io
+import urllib.request
+import urllib.parse
 
 import streamlit as st
+
+from public_http import USGS_FEED, system_text
 
 
 # ---------------------------------------------------------------------------
 # 在线抓取
 # ---------------------------------------------------------------------------
-def _http_json(url: str, timeout: int = 15, referer: str = "") -> Optional[dict]:
-    req = urllib.request.Request(url, headers={
-        "User-Agent": "zhiweijian/1.0 (online)",
-        "Referer": referer,
-    })
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return json.loads(r.read().decode("utf-8"))
-    except Exception:
+def _transient_reset(error):
+    if isinstance(error, urllib.error.URLError):
+        error = error.reason
+    return (isinstance(error, (ConnectionResetError, ssl.SSLEOFError))
+            or isinstance(error, ssl.SSLError) and not isinstance(error, ssl.SSLCertVerificationError)
+            and "EOF" in str(error).upper())
+
+
+def _http_text(url: str, timeout: int = 6, referer: str = "") -> Optional[str]:
+    """One short retry for a dropped connection. Keep urllib's TLS verification."""
+    headers = {"User-Agent": "zhiweijian/1.0 (online)", "Accept-Encoding": "gzip"}
+    if referer:
+        headers["Referer"] = referer
+    req = urllib.request.Request(url, headers=headers)
+    deadline = time.monotonic() + timeout
+    wait = timeout
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(req, timeout=wait) as r:
+                payload = r.read()
+                if getattr(r, "headers", {}).get("Content-Encoding", "").lower() == "gzip":
+                    payload = gzip.decompress(payload)
+                return payload.decode("utf-8")
+        except (OSError, http.client.HTTPException, EOFError, UnicodeError, zlib.error) as exc:
+            remaining = deadline - time.monotonic()
+            if attempt and url == USGS_FEED and remaining >= 1 and _transient_reset(exc):
+                try:
+                    return system_text("usgs", timeout=min(5, int(remaining)))
+                except ConnectionError:
+                    return None
+            wait = min(2, remaining)
+            if attempt or wait <= 0 or not _transient_reset(exc):
+                return None
+    return None
+
+
+def _http_json(url: str, timeout: int = 6, referer: str = "") -> Optional[dict]:
+    text = _http_text(url, timeout, referer)
+    if not text:
         return None
-
-
-def _http_text(url: str, timeout: int = 15) -> Optional[str]:
-    req = urllib.request.Request(url, headers={"User-Agent": "zhiweijian/1.0 (online)"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.read().decode("utf-8", "ignore")
-    except Exception:
+        return json.loads(text)
+    except (ValueError, RecursionError):
         return None
 
 
 # ---------------------------------------------------------------------------
 # USGS 地震（在线）
 # ---------------------------------------------------------------------------
-@st.cache_data(ttl=600, show_spinner="拉取 USGS 实时地震…")
-def _usgs_week() -> tuple[List[dict], str]:
-    """缓存同一份周报，搜索和地图在本地分别筛选震级。"""
-    url = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson"
-    data = _http_json(url)
-    if not isinstance(data, dict) or not isinstance(data.get("features"), list):
-        # 抛出异常避免把网络故障当成无地震的有效周报缓存十分钟。
-        raise ConnectionError("USGS 周报不可用")
-    out: List[dict] = []
-    seen_ids = set()
-    for f in data["features"]:
+USGS_EVENT = "https://earthquake.usgs.gov/earthquakes/eventpage/"
+
+
+def utc_text(epoch_ms):
+    """USGS GeoJSON uses Unix milliseconds, including in metadata.generated."""
+    if type(epoch_ms) is not int:
+        return None
+    try:
+        dt = datetime.fromtimestamp(epoch_ms / 1000, tz=timezone.utc)
+    except (ValueError, OverflowError, OSError):
+        return None
+    return dt.strftime("%Y-%m-%d %H:%M:%S UTC")
+
+
+def _number(value):
+    if type(value) in (int, float):
         try:
-            p = f["properties"]
-            lon, lat = map(float, f["geometry"]["coordinates"][:2])
-            mag = float(p["mag"])
-            dt = datetime.fromtimestamp(p["time"] / 1000, tz=timezone.utc)
-        except (KeyError, TypeError, ValueError, OverflowError, OSError):
+            if isfinite(value):
+                return value
+        except OverflowError:
+            pass
+    return None
+
+
+def _text(value):
+    return " ".join(value.split()) if isinstance(value, str) else ""
+
+
+def _quake(feature, props, ref):
+    geometry = feature.get("geometry")
+    if not isinstance(geometry, dict) or geometry.get("type", "Point") != "Point":
+        return None
+    coords = geometry.get("coordinates")
+    if not isinstance(coords, (tuple, list)) or len(coords) < 2:
+        return None
+    lon, lat = map(_number, coords[:2])
+    mag = _number(props.get("mag"))
+    occurred = utc_text(props.get("time"))
+    if (not occurred or mag is None or lon is None or lat is None
+            or not -90 <= lat <= 90 or not -180 <= lon <= 180):
+        return None
+    region = _text(props.get("place"))
+    updated = utc_text(props.get("updated"))
+    # Restrict links to the matching event ID. Never render a URL from an arbitrary host.
+    expected = USGS_EVENT + ref
+    url = _text(props.get("url")).rstrip("/")
+    return {
+        "id": ref, "category": "地震" if props.get("type") == "earthquake" else "未标明类型",
+        "title": f"M{mag} · {region or '地点未标注'}", "desc": _text(props.get("title")),
+        "time_ms": props["time"], "date": occurred, "updated": updated,
+        "updated_ms": props["updated"] if updated else None,
+        "lat": lat, "lon": lon, "depth_km": _number(coords[2]) if len(coords) > 2 else None,
+        "magnitude": mag, "mag_type": _text(props.get("magType")), "region": region,
+        "status": _text(props.get("status")), "network": _text(props.get("net")),
+        "source": "USGS", "source_url": expected if url == expected else "",
+    }
+
+
+def _read_week(data, fetched_ms):
+    if (not isinstance(data, dict) or not isinstance(data.get("features"), list)
+            or data.get("type", "FeatureCollection") != "FeatureCollection"):
+        raise ConnectionError("USGS 周报不可用")
+    meta = data.get("metadata", {})
+    if not isinstance(meta, dict) or meta.get("status", 200) != 200:
+        raise ConnectionError("USGS 周报状态异常")
+    raw = data["features"]
+    events, withdrawn = {}, set()
+    counts = dict(total=len(raw), invalid=0, other=0, deleted=0, duplicate=0)
+    reported = meta.get("count", len(raw))
+    if type(reported) is not int or reported != len(raw):
+        if not raw:
+            raise ConnectionError("USGS 周报记录数不符且未收到记录")
+        counts["reported"] = reported if type(reported) is int and reported >= 0 else None
+    for feature in raw:
+        ref = feature.get("id") if isinstance(feature, dict) else None
+        props = feature.get("properties") if isinstance(feature, dict) else None
+        if not (isinstance(ref, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,128}", ref)
+                and isinstance(props, dict) and feature.get("type", "Feature") == "Feature"):
+            counts["invalid"] += 1
             continue
-        if not (-90 <= lat <= 90 and -180 <= lon <= 180 and isfinite(mag)):
+        if props.get("status") == "deleted" or ref in withdrawn:
+            withdrawn.add(ref)
+            counts["deleted"] += 1 + int(events.pop(ref, None) is not None)
             continue
-        event_id = f.get("id")
-        if not isinstance(event_id, str) or not event_id:
-            event_id = f"{p['time']}:{lon}:{lat}:{mag}"
-        if event_id in seen_ids:
+        if data.get("type") == "FeatureCollection" and not props.get("type"):
+            counts["invalid"] += 1
             continue
-        seen_ids.add(event_id)
-        out.append({
-            "id": event_id,
-            "category": "地震",
-            "title": f"M{mag} · {(p.get('place') or '')}"[:42],
-            "date": dt.strftime("%Y-%m-%d %H:%M UTC"),
-            "lat": lat, "lon": lon,
-            "magnitude": mag,
-            "source": "USGS (online)",
-            "desc": p.get("title", ""),
-            "region": p.get("place", ""),
-        })
-    return out, datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+        if props.get("type") not in (None, "", "earthquake"):
+            counts["other"] += 1
+            continue
+        event = _quake(feature, props, ref)
+        if event is None:
+            counts["invalid"] += 1
+            continue
+        if ref in events:
+            counts["duplicate"] += 1
+            if (events[ref]["updated_ms"] or 0) >= (event["updated_ms"] or 0):
+                continue
+        events[ref] = event
+    if raw and counts["invalid"] == len(raw):
+        raise ConnectionError("USGS 周报没有可解析的记录")
+    generated = utc_text(meta.get("generated"))
+    return {
+        "earthquakes": sorted(events.values(), key=lambda e: (-e["time_ms"], e["id"])),
+        "fetched_ms": fetched_ms, "fetched_at": utc_text(fetched_ms),
+        "generated_ms": meta["generated"] if generated else None, "generated_at": generated,
+        "quality": counts,
+    }
+
+
+class _PartialWeek(Exception):
+    """Return usable observations to this view without caching incomplete data."""
+
+
+@st.cache_data(ttl=600, show_spinner="正在读取 USGS 近七日地震目录…")
+def _usgs_week():
+    data = _http_json(USGS_FEED)
+    week = _read_week(data, int(datetime.now(timezone.utc).timestamp() * 1000))
+    if not week["earthquakes"] or "reported" in week["quality"] or week["quality"]["invalid"]:
+        raise _PartialWeek(week)
+    return week
 
 
 def usgs_dataset(min_mag: float = 4.5) -> dict:
     """返回筛选后的周报和实际抓取时间，抓取失败时用 None 标记时间。"""
     try:
-        events, fetched_at = _usgs_week()
+        data = _usgs_week()
+    except _PartialWeek as exc:
+        data = exc.args[0]
     except ConnectionError:
-        events, fetched_at = [], None
-    eq = [e for e in events if e["magnitude"] >= min_mag]
-    return {"earthquakes": eq, "fetched_at": fetched_at, "count": len(eq)}
+        return {"earthquakes": [], "fetched_at": None, "count": 0}
+    eq = [e for e in data["earthquakes"] if e["magnitude"] >= min_mag]
+    return {**data, "earthquakes": eq, "count": len(eq)}
 
 
 def fetch_usgs(min_mag: float = 4.5) -> List[dict]:
@@ -98,23 +218,65 @@ def fetch_usgs(min_mag: float = 4.5) -> List[dict]:
 # ---------------------------------------------------------------------------
 # Open-Meteo 天气（在线）
 # ---------------------------------------------------------------------------
+WEATHER_FIELDS = (
+    ("temperature_2m", "2 米气温", "°C", -273.15, None),
+    ("wind_speed_10m", "10 米风速", "m/s", 0, None),
+    ("precipitation", "降水量", "mm", 0, None),
+    ("relative_humidity_2m", "2 米相对湿度", "%", 0, 100),
+)
+
+
+def weather_point(lat, lon):
+    lat, lon = _number(lat), _number(lon)
+    if lat is None or lon is None or not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        return None
+    return lat, lon
+
+
+def weather_time(stamp):
+    if not isinstance(stamp, str) or not re.match(r"^\d{4}-\d\d-\d\d[T ]\d\d:\d\d", stamp):
+        return None
+    try:
+        return datetime.fromisoformat(stamp)
+    except ValueError:
+        return None
+
+
+def weather_values(row):
+    """按各自单位校验四项指标。无效读数留空，保留实际返回的 0。"""
+    values = {}
+    for key, _, _, low, high in WEATHER_FIELDS:
+        n = _number(row.get(key))
+        if n is None or n < low or (high is not None and n > high):
+            n = None
+        values[key] = n
+    return values
+
+
+def weather_direction(angle, speed):
+    degree = _number(angle)
+    return degree if speed and degree is not None and 0 <= degree <= 360 else None
+
+
 @st.cache_data(ttl=600, max_entries=256)
 def _geocode(city: str) -> tuple:
     q = urllib.parse.urlencode({"name": city, "count": 1, "language": "zh"})
     d = _http_json(f"https://geocoding-api.open-meteo.com/v1/search?{q}")
     try:
         r = d["results"][0]
+        if isinstance(r["latitude"], bool) or isinstance(r["longitude"], bool):
+            raise ValueError
         lat, lon = float(r["latitude"]), float(r["longitude"])
     except (IndexError, KeyError, TypeError, ValueError, OverflowError) as exc:
         raise ConnectionError("城市坐标不可用") from exc
-    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+    if weather_point(lat, lon) is None:
         raise ConnectionError("城市坐标超出范围")
-    return lat, lon, r.get("name") or city
+    return lat, lon, _text(r.get("name")) or city
 
 
 def geocode_online(city: str) -> Optional[tuple]:
     """查询城市坐标。只缓存有效结果，失败后允许立即重试。"""
-    city = city.strip()
+    city = _text(city)
     if len(city) < 2:
         return None
     try:
@@ -123,7 +285,11 @@ def geocode_online(city: str) -> Optional[tuple]:
         return None
 
 
-@st.cache_data(ttl=600, max_entries=256, show_spinner="拉取 Open-Meteo 实时天气…")
+class _PartialWeather(Exception):
+    """可展示部分指标，但不把缺测结果缓存十分钟。"""
+
+
+@st.cache_data(ttl=600, max_entries=256, show_spinner="正在查询 Open-Meteo 当前天气…")
 def _current_weather(lat: float, lon: float) -> dict:
     q = urllib.parse.urlencode({
         "latitude": lat, "longitude": lon,
@@ -133,34 +299,64 @@ def _current_weather(lat: float, lon: float) -> dict:
     })
     d = _http_json(f"https://api.open-meteo.com/v1/forecast?{q}")
     cur = d.get("current") if isinstance(d, dict) else None
-    if not isinstance(cur, dict) or not cur.get("time"):
+    if not isinstance(cur, dict) or weather_time(cur.get("time")) is None:
         raise ConnectionError("Open-Meteo 当前天气暂不可用")
     units = d.get("current_units", {})
-    expected = {"temperature_2m": "°C", "wind_speed_10m": "m/s",
-                "precipitation": "mm", "relative_humidity_2m": "%"}
-    for key, unit in expected.items():
-        if not isinstance(units, dict) or units.get(key, unit) != unit:
-            raise ConnectionError("Open-Meteo 天气单位与请求不符")
-        value = cur.get(key)
-        if type(value) not in (float, int) or not isfinite(value):
-            raise ConnectionError("Open-Meteo 当前天气数据不完整")
-    return cur
+    if not isinstance(units, dict) or units.get("time", "iso8601") != "iso8601":
+        raise ConnectionError("Open-Meteo 时间或单位信息不可用")
+    values = weather_values(cur)
+    mismatches = []
+    for key, label, unit, *_ in WEATHER_FIELDS:
+        if units.get(key, unit) != unit:
+            values[key] = None
+            mismatches.append(label)
+    if all(n is None for n in values.values()):
+        raise ConnectionError("Open-Meteo 当前天气数据不完整")
+    # https://open-meteo.com/en/docs 的 current.interval 为累计或平均向前回看的秒数。
+    interval, angle = cur.get("interval"), cur.get("wind_direction_10m")
+    if units.get("interval", "seconds") not in ("s", "seconds"):
+        interval = None
+        mismatches.append("降水累计时长")
+    if units.get("wind_direction_10m", "°") != "°":
+        angle = None
+        mismatches.append("10 米风向")
+    grid = weather_point(d.get("latitude"), d.get("longitude"))
+    zone = _text(d.get("timezone"))
+    offset = d.get("utc_offset_seconds")
+    result = {
+        **values, "time": cur["time"], "unit_mismatches": mismatches,
+        "wind_direction_10m": weather_direction(angle, values["wind_speed_10m"]),
+        "interval": interval if type(interval) is int and interval > 0 else None,
+        "timezone": zone if re.fullmatch(r"[A-Za-z][A-Za-z0-9_+/-]{0,79}", zone) else None,
+        "utc_offset_seconds": offset if type(offset) is int and abs(offset) < 86400 else None,
+        "grid_latitude": grid[0] if grid else None, "grid_longitude": grid[1] if grid else None,
+    }
+    invalid_optional = (
+        ("interval" in cur and result["interval"] is None)
+        or ("wind_direction_10m" in cur and values["wind_speed_10m"] and result["wind_direction_10m"] is None)
+        or (("latitude" in d or "longitude" in d) and not grid)
+        or ("timezone" in d and result["timezone"] is None)
+        or ("utc_offset_seconds" in d and result["utc_offset_seconds"] is None)
+    )
+    if mismatches or invalid_optional or any(n is None for n in values.values()):
+        result["partial"] = True
+        raise _PartialWeather(result)
+    return result
 
 
 def fetch_weather(lat: float, lon: float, city: str = "") -> dict:
+    if weather_point(lat, lon) is None:
+        return {"available": False, "city": city, "error": "查询坐标不可用"}
     try:
         cur = _current_weather(lat, lon)
+    except _PartialWeather as exc:
+        cur = exc.args[0]
     except ConnectionError as exc:
         return {"available": False, "city": city, "error": str(exc)}
     return {
+        **cur,
         "available": True,
         "city": city or f"({lat:.2f},{lon:.2f})",
-        "temperature_2m": cur.get("temperature_2m"),
-        "wind_speed_10m": cur.get("wind_speed_10m"),
-        "wind_direction_10m": cur.get("wind_direction_10m"),
-        "precipitation": cur.get("precipitation"),
-        "relative_humidity_2m": cur.get("relative_humidity_2m"),
-        "time": cur.get("time"),
         "source": "Open-Meteo (online)",
     }
 
@@ -168,64 +364,61 @@ def fetch_weather(lat: float, lon: float, city: str = "") -> dict:
 # ---------------------------------------------------------------------------
 # 在线整合：清洗 + 格式化 + 标准化（全部在内存中，不落盘）
 # ---------------------------------------------------------------------------
-def clean_unify(raw_cases: List[dict]) -> List[dict]:
-    """数据清洗 + 格式化 + 按灾害类型/时间标准化为统一 Case。"""
-    out: List[dict] = []
-    seen = set()
-    for c in raw_cases:
-        try:
-            if c.get("id"):
-                key = (c.get("category"), c.get("source"), c["id"])
-            else:
-                key = (c.get("category"), c.get("date"), round(c.get("lat", 0), 2), round(c.get("lon", 0), 2))
-            if key in seen:
-                continue
-            seen.add(key)
-            # 标准化：缺字段补空、经纬度四舍五入、日期统一格式
-            norm = {
-                "id": c.get("id", key[0]),
-                "category": c.get("category", "未分类"),
-                "title": c.get("title", ""),
-                "date": c.get("date", ""),
-                "lat": round(float(c.get("lat", 0)), 2),
-                "lon": round(float(c.get("lon", 0)), 2),
-                "magnitude": c.get("magnitude"),
-                "source": c.get("source", ""),
-                "desc": c.get("desc", c.get("title", "")),
-                "region": c.get("region", ""),
-            }
-            out.append(norm)
-        except Exception:
-            continue  # 脏数据丢弃
-    return out
+# RSMC Tokyo Best Track Data. Historical archive, intentionally pinned to one season.
+JMA_BEST_TRACK = "https://www.jma.go.jp/jma/jma-eng/jma-center/rsmc-hp-pub-eg/Besttracks/bst2026.txt"
 
 
-def integrate_dataset(eq: List[dict], typhoon_tracks: List[dict]) -> dict:
-    """把 多源在线数据 整合为统一态势数据集。"""
-    cases = clean_unify(eq + [
-        {"category": "台风", "title": t["name"] + " 路径",
-         "date": t["points"][0][0], "lat": t["points"][0][1], "lon": t["points"][0][2],
-         "source": "IBTrACS/NHC (online)", "desc": f"{t['name']} 共 {len(t['points'])} 个轨迹点"}
-        for t in typhoon_tracks
-    ])
-    return {
-        "earthquakes": cases,
-        "typhoon_tracks": typhoon_tracks,
-        "fetched_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
-        "count": len(eq),
-    }
+def _jma_track(header, lines):
+    """只有记录数、编号、UTC 时间和中心坐标都能核对的历史路径才用于制图。"""
+    fields = header.split()
+    if (len(fields) < 8 or fields[0] != "66666" or not re.fullmatch(r"26[0-9]{2}", fields[1])
+            or fields[1] != fields[4] or not re.fullmatch(r"[0-9]{3}", fields[2])
+            or len(lines) != int(fields[2]) or len(lines) < 2):
+        return None
+    name = " ".join(fields[7:-1])
+    if name and not re.fullmatch(r"[A-Z0-9 .'-]{1,20}", name):
+        return None
+    try:
+        revision = datetime.strptime(fields[-1], "%Y%m%d").date()
+        points = []
+        for line in lines:
+            stamp, indicator, grade, y, x = line.split()[:5]
+            if (indicator != "002" or not re.fullmatch(r"[0-9]{8}", stamp)
+                    or grade not in {"2", "3", "4", "5", "6", "7", "9"}
+                    or not re.fullmatch(r"[0-9]{3}", y) or not re.fullmatch(r"[0-9]{4}", x)):
+                return None
+            stamp = datetime.strptime("20" + stamp, "%Y%m%d%H")
+            if stamp.year not in {2025, 2026, 2027} or stamp.date() > revision:
+                return None
+            time = stamp.strftime("%Y-%m-%d %H:00 UTC")
+            lat, lon = int(y) / 10, int(x) / 10
+            if not (0 <= lat <= 90 and 0 <= lon <= 360) or (points and time <= points[-1][0]):
+                return None
+            # Longitudes east of the date line can exceed 180 degrees in the source.
+            points.append([time, lat, (int(x) - 3600) / 10 if lon > 180 else lon])
+    except (ValueError, OverflowError):
+        return None
+    return {"id": fields[1], "name": name or fields[1], "points": points,
+            "revision": revision.isoformat(), "source_url": JMA_BEST_TRACK}
 
 
-# ---------------------------------------------------------------------------
-# 台风轨迹（NHC ATCF 在线；不可达则返回空，地图自动隐藏该图层）
-# ---------------------------------------------------------------------------
-@st.cache_data(ttl=600, show_spinner="拉取台风轨迹…")
-def fetch_typhoon_tracks_online() -> List[dict]:
-    """在线拉取 NHC ATCF 文本，解析为轨迹。失败返回 []。"""
-    raw = _http_text("https://www.nhc.noaa.gov/atcf/v5/fndp/ALLNATIVES.txt")
-    if not raw:
-        return []
-    tracks: List[dict] = []
+def _parse_jma(raw):
+    tracks = []
+    header, lines = None, []
+    for line in raw.splitlines() + ["66666 "]:
+        if line.startswith("66666 "):
+            if header:
+                track = _jma_track(header, lines)
+                if track:
+                    tracks.append(track)
+            header, lines = line, []
+        elif line.strip():
+            lines.append(line)
+    return sorted(tracks, key=lambda t: t["points"][-1][0], reverse=True)
+
+
+def _legacy_tracks(raw):
+    """兼容旧版空格分隔格式。此格式没有可核对的路径档案，不投图或导出。"""
     seen = {}
     for line in raw.splitlines():
         parts = line.split()
@@ -234,68 +427,37 @@ def fetch_typhoon_tracks_online() -> List[dict]:
         try:
             name, seq = parts[4], parts[1]
             ts, lat, lon = parts[6], float(parts[10]), float(parts[11])
-            if not (-90 <= lat <= 90 and -180 <= lon <= 180):
-                continue
-            key = f"{seq}{name}"
-            seen.setdefault(key, {"id": key, "name": name, "points": []})
-            seen[key]["points"].append([ts, lat, lon])
-        except (ValueError, IndexError):
+        except ValueError:
             continue
-    tracks = list(seen.values())
-    # 取最近 3 条（按名称去重），避免地图过载
-    tracks.sort(key=lambda t: t["points"][0][0], reverse=True)
-    return tracks[:3]
+        if -90 <= lat <= 90 and -180 <= lon <= 180:
+            key = f"{seq}{name}"
+            seen.setdefault(key, {"id": key, "name": name, "source_url": "", "points": []})
+            seen[key]["points"].append([ts, lat, lon])
+    return list(seen.values())
 
 
-# ---------------------------------------------------------------------------
-# 隐患点（在线数据源：USGS 近一周 M≥6 地震 + 自定义高风险区）
-# ---------------------------------------------------------------------------
-def fetch_risk_spots(eq: List[dict]) -> List[dict]:
-    """从在线地震数据中提取 重大隐患点（M≥6 取前 5）。"""
-    big = [e for e in eq if (e.get("magnitude") or 0) >= 6]
-    big.sort(key=lambda x: x.get("magnitude") or 0, reverse=True)
-    return [
-        {"id": e["id"], "name": f'M{e["magnitude"]} 隐患震中', "lat": e["lat"], "lon": e["lon"],
-         "level": 4 if (e["magnitude"] or 0) >= 7 else 3,
-         "desc": e["desc"] or e["title"], "source": "USGS (online)"}
-        for e in big[:5]
-    ]
-
-
-# ---------------------------------------------------------------------------
-# 在线数据集组装（含 NHC 台风在线 + 内置 IBTrACS 回退）
-# ---------------------------------------------------------------------------
-_TY_BUILTIN = [
-    {"id": "ty-joy", "name": "台风「摩羯」", "points": [
-        ["2024-09-06", 26.5, 128.0], ["2024-09-07", 25.0, 126.5],
-        ["2024-09-08", 23.0, 124.0], ["2024-09-09", 20.5, 118.0],
-        ["2024-09-10", 19.5, 111.0]]},
-    {"id": "ty-sura", "name": "台风「苏拉」", "points": [
-        ["2023-09-14", 22.0, 138.0], ["2023-09-15", 24.0, 135.0],
-        ["2023-09-16", 26.5, 128.0], ["2023-09-17", 28.3, 121.0]]},
-    {"id": "ty-ber", "name": "台风「贝碧嘉」", "points": [
-        ["2024-09-16", 25.0, 132.0], ["2024-09-18", 26.5, 130.0],
-        ["2024-09-20", 29.0, 126.0], ["2024-09-21", 30.5, 121.8]]},
-]
+@st.cache_data(ttl=600, show_spinner="正在读取 2026 年西北太平洋气旋历史路径…")
+def fetch_typhoon_tracks_online() -> List[dict]:
+    raw = _http_text(JMA_BEST_TRACK)
+    if raw:
+        tracks = _parse_jma(raw) if "66666 " in raw else _legacy_tracks(raw)
+        if tracks:
+            return tracks
+    # Let the cache skip failures so an online retry does not wait for the TTL.
+    raise ConnectionError("气旋历史档案暂不可用")
 
 
 def build_dataset(min_mag: float = 4.5, *, include_usgs=True, include_typhoons=True) -> dict:
-    """组装在线数据集：USGS 地震 + NHC 台风（在线，不可达时用内置 IBTrACS 回退）+ 隐患点。
-    全部在线内存态，无本地文件存储。"""
+    """按开关加载，路径缺失或未通过格式检查时不提供替代数据。"""
     dataset = usgs_dataset(min_mag) if include_usgs else {
         "earthquakes": [], "fetched_at": None, "count": 0,
     }
-    ty = fetch_typhoon_tracks_online() if include_typhoons else []
-    ty_src = "NHC (online)" if include_typhoons else None
-    if include_typhoons and not ty:
-        ty = _TY_BUILTIN
-        ty_src = "IBTrACS (内置坐标序列)"
-    return {
-        **dataset,
-        "typhoon_tracks": ty,
-        "typhoon_source": ty_src,
-        "risk_spots": fetch_risk_spots(dataset["earthquakes"]),
-    }
+    try:
+        tracks = fetch_typhoon_tracks_online() if include_typhoons else []
+    except ConnectionError:
+        tracks = []
+    tracks = [t for t in tracks if t.get("source_url") == JMA_BEST_TRACK]
+    return {**dataset, "typhoon_tracks": tracks, "typhoon_source": JMA_BEST_TRACK if tracks else None}
 
 
 # ---------------------------------------------------------------------------
@@ -374,84 +536,3 @@ EMERGENCY_PLANS = [
         "flow_owners": ["抢险组", "综合协调组", "调查组", "安全主管"],
     },
 ]
-
-
-# =====================================================================
-# 案例复盘升级（MPA 方法论）
-# =====================================================================
-
-# 证据来源类型（六类证据交叉印证，来自《案例研究的设计与方法》）
-EVIDENCE_TYPES = ["官方报告", "深度访谈", "现场观察", "档案资料", "公开新闻", "影像/数据"]
-EVIDENCE_STRENGTH = {"官方报告": 4, "深度访谈": 4, "现场观察": 4, "档案资料": 3,
-                    "公开新闻": 2, "影像/数据": 2}
-# 冲突叙事阶段（平稳-突发冲突-多次应对-最终蜕变）
-NARRATIVE_PHASES = ["平稳状态", "突发冲突", "多次应对", "最终蜕变"]
-# 三层视角（宏观-中观-微观）
-THREE_LAYERS = ["政策层（预警/制度）", "地方层（响应/资源）", "现场层（处置/人员）"]
-
-
-def enrich_case(c: dict) -> dict:
-    """给单条案例补全 过程线/动因/可迁移经验 + 证据类型/强度 + 叙事阶段 + 三层视角。
-    在线数据（USGS 等）无结构化复盘时，按 灾害类型 套标准模板，保证每条卡片都有深度。"""
-    cat = c.get("category", "地震")
-    out = dict(c)
-    out.setdefault("evidence_type", "官方报告" if "USGS" in c.get("source", "") else "公开新闻")
-    out["evidence_strength"] = EVIDENCE_STRENGTH.get(out["evidence_type"], 2)
-    out.setdefault("narrative_phase", "突发冲突")
-    out.setdefault("process", [f"{cat}事件发生", "应急响应启动", "现场处置", "复盘与改进"])
-    out.setdefault("cause", "按灾害成因分类：致灾因子 + 暴露度 + 脆弱性（风险三要素）")
-    out.setdefault("transferable", "可迁移治理手段：预案体系化 / 多主体协同 / 预警前置 / 资源就近配置")
-    out.setdefault("layers", {THREE_LAYERS[0]: "预警发布与制度响应",
-                               THREE_LAYERS[1]: "地方资源调度与响应",
-                               THREE_LAYERS[2]: "现场人员处置与撤离"})
-    return out
-
-
-def narrative_timeline(cases: List[dict]) -> List[dict]:
-    """按 冲突叙事阶段 组织时间轴（非纯时间平铺）：先按叙事阶段归组，组内再按时间排。"""
-    out = []
-    for phase in NARRATIVE_PHASES:
-        grp = [c for c in cases if c.get("narrative_phase") == phase]
-        if not grp:
-            continue
-        grp.sort(key=lambda x: x.get("date", ""))
-        out.extend(grp)
-    untag = [c for c in cases if c.get("narrative_phase") not in NARRATIVE_PHASES]
-    return out + sorted(untag, key=lambda x: x.get("date", ""))
-
-
-def three_layer_view(cases: List[dict]) -> List[dict]:
-    """宏观-中观-微观 三层视角：把案例按 政策/地方/现场 三层组织。"""
-    rows = []
-    for c in cases:
-        for layer, desc in c.get("layers", {}).items():
-            rows.append({"layer": layer, "case": c.get("title", ""), "action": desc,
-                         "date": c.get("date", "")})
-    return rows
-
-
-# ---------------------------------------------------------------------------
-# 横向对照验证（同类灾害不同处置效果对比）
-# ---------------------------------------------------------------------------
-COMPARE_AXES = ["预警前置度", "多主体协同", "资源就近配置", "人员撤离效率", "次生灾害控制"]
-COMPARE_SCORES = {
-    "台风「摩羯」(2024)": {"预警前置度": 5, "多主体协同": 4, "资源就近配置": 5, "人员撤离效率": 4, "次生灾害控制": 4},
-    "台风「苏拉」(2023)": {"预警前置度": 4, "多主体协同": 4, "资源就近配置": 3, "人员撤离效率": 4, "次生灾害控制": 3},
-    "台风「贝碧嘉」(2024)": {"预警前置度": 4, "多主体协同": 5, "资源就近配置": 4, "人员撤离效率": 3, "次生灾害控制": 4},
-}
-
-
-def comparison_matrix() -> List[dict]:
-    """生成 横向对照矩阵：案例 × 对照维度 的评分，供图表展示。"""
-    rows = []
-    for c in COMPARE_SCORES:
-        for axis, score in COMPARE_SCORES[c].items():
-            rows.append({"案例": c, "维度": axis, "评分": score})
-    return rows
-
-
-def evidence_summary(cases: List[dict]) -> List[dict]:
-    """证据类型分布统计（六类证据交叉印证情况）。"""
-    from collections import Counter
-    cnt = Counter(c.get("evidence_type", "公开新闻") for c in cases)
-    return [{"证据类型": k, "数量": v, "强度": EVIDENCE_STRENGTH.get(k, 2)} for k, v in cnt.items()]

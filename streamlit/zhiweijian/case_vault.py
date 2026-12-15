@@ -95,6 +95,7 @@ def _preview(library, curated, content):
     confirmed = st.checkbox("我已核对变更，确认恢复这些材料和所选审核状态", key="vault_confirm_" + digest)
     if st.button("确认恢复", type="primary", disabled=not confirmed, key="vault_apply_" + digest) and confirmed:
         st.session_state.case_library = proposed
+        st.session_state.pop("last_case_batch", None)
         st.session_state.pop("case_preview", None)
         st.session_state.vault_notice = f"已恢复 {len(changes)} 项变更。可前往「导入与审核」核对。"
         st.rerun()

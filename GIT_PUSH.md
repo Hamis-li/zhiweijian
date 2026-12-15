@@ -1,49 +1,35 @@
-# 推 GitHub + 部署 Streamlit Cloud 操作手册
+# 运行与部署知危鉴
 
-> 本地已 `git init` 并 commit（31 文件）。下面命令都在 `zhiweijian/` 目录执行。
+[在线演示](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/) · [应用源码](streamlit/zhiweijian/) · [GitHub 测试状态](https://github.com/Hamis-li/zhiweijian/actions) · [云端管理](https://share.streamlit.io/)
 
-## 一、推 GitHub
+## 已有应用
 
-### 1. 在 GitHub 建一个空仓库（不勾选 README/license）
-- 仓库名建议：`zhiweijian`
-- 类型：Private（比赛用）/ Public（参赛展示建议 Public）
+GitHub 保存代码与版本。Streamlit Community Cloud 从所选分支启动应用，并在代码变更后更新。访客使用演示网址。维护者通过管理页查看应用状态和日志。
 
-### 2. 添加 remote 并推送
+| 配置项 | 本项目 |
+| --- | --- |
+| 仓库 | `Hamis-li/zhiweijian` |
+| 分支 | `main` |
+| Main file path | `streamlit/zhiweijian/app.py` |
+| Python 依赖 | `streamlit/zhiweijian/requirements.txt` |
+| 系统依赖 | 根目录 `packages.txt`，用于中文图表字形和固定数据源的备用 HTTPS 客户端 |
+| 页面配置 | 根目录 `.streamlit/config.toml` |
+
+1. 登录 [Streamlit Community Cloud](https://share.streamlit.io/)，在正确的工作区查找现有应用。若尚未连接账号，按[官方说明](https://docs.streamlit.io/deploy/streamlit-community-cloud/get-started/connect-your-github-account)连接 GitHub 并在 GitHub 完成授权。公开演示不需要填入私人令牌。
+2. 已有应用沿用原地址。核对目标仓库、分支和入口，按正常流程将通过测试的变更合入 `main`。[Community Cloud 会跟踪分支变更](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/edit-your-app)。首次唤醒和安装新依赖可能需要等待。
+3. 只有在创建新实例时才需要选择 **Create app** 和 **Yup, I have an app**，填写上表三项并点击 **Deploy**。仓库根目录是工作目录，入口路径需要包含前两级目录。
+4. 打开[会宁地震跟踪](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?story=huining-2026)和[郑州现场影像](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?case=zhengzhou-2021&section=photos)，检查当次页面及原文链接。若演示没有更新，在管理页查看部署日志、入口和依赖安装情况。GitHub 的测试状态只反映代码检查结果。
+
+## 本机验证
+
+建议用 Python 3.12 创建并激活虚拟环境。在仓库根目录运行以下命令。
+
 ```bash
-cd zhiweijian
-# 把下面替换成你的仓库地址
-git remote add origin https://github.com/<你的用户名>/zhiweijian.git
-git branch -M main
-git push -u origin main
+python -m pip install -r streamlit/zhiweijian/requirements.txt
+python -m unittest discover -s streamlit/zhiweijian -v
+python -m streamlit run streamlit/zhiweijian/app.py
 ```
 
-### 3. 若提示认证（无 GitHub CLI / token）
-- 用 **PAT（个人访问令牌）** 当密码：Settings → Developer settings → Tokens
-- 或在 GitHub 客户端 / `gh auth login` 后 `gh repo create zhiweijian --source=. --remote=origin --push`
+本地默认地址为 [localhost:8501](http://localhost:8501/)。安装 Node.js 20 或更新版本后，测试还会运行阅读器和简报用例。应用本身无需 Node.js。可从[应用说明](streamlit/zhiweijian/README.md)查看单独测试命令。
 
-> 我这边没有你的 GitHub 凭据，所以 remote 留占位，你填上用户名即可推送。
-
-## 二、部署到 share.streamlit.io（Streamlit Cloud / Streamlit Community Cloud）
-
-1. 打开 https://share.streamlit.io → 登录（用 GitHub 账号）。
-2. 点 **Create / New app**，选刚推的仓库 `zhiweijian`。
-3. 目录（directory）填：`streamlit/zhiweijian`（`app.py` 所在目录）。
-4. **Main Python file**：`app.py`
-5. **Python version**：3.9+
-6. 点 **Deploy** → 几秒后得到 `https://<用户名>-<应用名>.streamlit.app` 在线链接。
-
-> Streamlit Cloud 会自动读 `requirements.txt`（已含 streamlit/folium/plotly）。
-> 应用运行在云端，USGS/Open-Meteo 在线数据会从云端服务器拉取（比本地稳定）。
-
-## 三、可选：GitHub Actions 自动部署
-若要用 Actions 而非 Streamlit Cloud，见 `.github/workflows/streamlit.yml`（按需启用）。
-
-## 四、目录结构（可克隆即用）
-```
-zhiweijian/
-├─ backend/        FastAPI 引擎（RAG/风险/预警）
-├─ streamlit/zhiweijian/   Streamlit 应用（app.py 入口，推 GitHub 部署用这个）
-├─ web/index.html  零安装独立网页版（浏览器直接开）
-├─ frontend/       React/静态演示页
-└─ docs/           架构/API/投稿说明
-```
+发布前查看 `git status --short` 和 `git diff --cached --check`，只暂存本次变更。请勿提交个人报告、待审文件、口令、密钥、下载的回执或浏览器导出。图件附原站链接、作者、版本与使用条件，详见[资料与影像](docs/资料与影像.md)。

@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
-"""学术期刊风格可视化模块（Nature/PNAS 风格中国地图组图）。
+"""历史资料分省地图、时段对比与研究组图。
 
 提供 render_academic_figures(events, period=None, compare_period=None)：
-  图1  面板 a/b —— 中国分省 choropleth（事件计数 + 单选类别计数），
-       YlOrRd 顺序色带、下方横置 colorbar（单位：事件次数）、
+  图1  面板 a/b —— 中国分省记录数与选定类别记录数，
+       两图共用同一顺序色标（单位：条）、
        右下角"南海诸岛" inset 小图、左上角指北针、左下角比例尺(0-500km)。
   图2  两个时间窗的差值图（仅当 compare_period 提供时绘制），
-       RdBu_r 发散色带（蓝=减少、红=增加），colorbar 用分位数断点，
+       发散色带（蓝=负值、红=正值），多档差值用分位数断点，
        两窗均无数据的省份以 hatch="///" 斜线标注。
   图3  统计面板 —— (a) 五大类构成堆叠柱（按年份）；(b) Top10 省份横向条形；
-       (c) 各类别 severity 分布小提琴图。
+       (c) 各类别分级条数。
 
 地理边界合规声明（最高优先级）：
   * 主边界源为自然资源部标准地图（审图号 GS(2020)4619，底图无修改）：
@@ -38,19 +38,23 @@ GS 投影底图下需将经纬度转为投影坐标（优先 pyproj 读取 .prj�
 """
 from __future__ import annotations
 
+import io
 import json
 import math
 import os
 import tempfile
+import textwrap
 import urllib.request
 from collections import Counter, defaultdict
+from threading import RLock
 
 import numpy as np
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.colors import BoundaryNorm, Normalize
+from matplotlib.colors import BoundaryNorm, LinearSegmentedColormap, Normalize
+from matplotlib.ticker import MaxNLocator
 
 import streamlit as st
 
@@ -78,8 +82,13 @@ _SCS_INSET_XLIM = (650000.0, 1620000.0)
 _SCS_INSET_YLIM = (500000.0, 3200000.0)
 
 # 中文 sans-serif 字体
+_INK, _PINE, _CLAY = "#102F34", "#0D5554", "#C45530"
+_PLOT_LOCK = RLock()
 _RC = {
-    "font.sans-serif": ["SimHei", "Microsoft YaHei"],
+    "font.sans-serif": ["Microsoft YaHei", "SimHei", "Noto Sans CJK SC",
+                        "Noto Sans CJK JP", "WenQuanYi Zen Hei", "DejaVu Sans"],
+    "text.color": _INK, "axes.labelcolor": _INK, "axes.titlecolor": _INK,
+    "xtick.color": _INK, "ytick.color": _INK, "axes.edgecolor": "#ADBFBA",
     "axes.unicode_minus": False,
     "font.family": "sans-serif",
 }
@@ -501,9 +510,9 @@ def _add_north_arrow(ax):
 def _add_scale_bar(ax, geom, length_km=500):
     """比例尺：GS 投影底图单位为米、DataV 单位为公里，按 km_to_draw 换算。"""
     length = length_km * geom["km_to_draw"]
-    tick = 15000.0 if geom["projected"] else 8.0  # 端刻线半高（绘制坐标单位）
     xmin, xmax = ax.get_xlim()
     ymin, ymax = ax.get_ylim()
+    tick = 0.005 * (ymax - ymin)
     x0 = xmin + 0.04 * (xmax - xmin)
     y0 = ymin + 0.05 * (ymax - ymin)
     ax.plot([x0, x0 + length], [y0, y0], color="black", lw=2.2,
@@ -511,8 +520,8 @@ def _add_scale_bar(ax, geom, length_km=500):
     ax.plot([x0, x0], [y0 - tick, y0 + tick], color="black", lw=1.0, zorder=10)
     ax.plot([x0 + length, x0 + length], [y0 - tick, y0 + tick],
             color="black", lw=1.0, zorder=10)
-    ax.text(x0 + length / 2, y0 + tick * 1.4, "0                500 km",
-            ha="center", va="bottom", fontsize=8, zorder=10)
+    for x, label in ((x0, "0"), (x0 + length, f"{length_km:g} km")):
+        ax.text(x, y0 + tick * 1.4, label, ha="center", va="bottom", fontsize=8, zorder=10)
 
 
 def _add_scs_inset(ax, geom):
@@ -523,10 +532,11 @@ def _add_scs_inset(ax, geom):
     """
     main, sea = geom["main"], geom["sea"]
     border, island = geom["border"], geom["island"]
+    rect = [0.84, 0.015, 0.21, 0.285]  # 与 _map_extent 预留的右下角对应
     if geom["projected"]:
         if not (border or island):
             return
-        ix = ax.inset_axes([0.68, 0.015, 0.30, 0.36])
+        ix = ax.inset_axes(rect)
         ix.set_facecolor("white")
         _draw_boundaries(ix, main, edge="0.3", lw=0.25, fill_default="white")
         _draw_lines(ix, island, color="0.3", lw=0.6)
@@ -536,7 +546,7 @@ def _add_scs_inset(ax, geom):
     else:
         if not sea:
             return
-        ix = ax.inset_axes([0.68, 0.015, 0.30, 0.36])
+        ix = ax.inset_axes(rect)
         ix.set_facecolor("white")
         _draw_boundaries(ix, main, edge="0.3", lw=0.25, fill_default="white")
         _draw_boundaries(ix, sea, edge="0.3", lw=0.45, fill_default="white")
@@ -560,8 +570,14 @@ def _map_extent(ax, main_entries):
     pts = np.vstack([r for e in main_entries for r in e["rings_xy"]])
     pad = 0.03 * max(pts[:, 0].max() - pts[:, 0].min(),
                      pts[:, 1].max() - pts[:, 1].min())
-    ax.set_xlim(pts[:, 0].min() - pad, pts[:, 0].max() + pad)
-    ax.set_ylim(pts[:, 1].min() - pad, pts[:, 1].max() + pad)
+    xmin, xmax = pts[:, 0].min() - pad, pts[:, 0].max() + pad
+    ymin, ymax = pts[:, 1].min() - pad, pts[:, 1].max() + pad
+    # 为附图及其标题预留空间。仅调整画布留白，不裁切或移动原边界。
+    south = pts[pts[:, 1] <= ymin + 0.36 * (ymax - ymin), 0]
+    if south.size:
+        xmax = max(xmax, xmin + (south.max() - xmin) / 0.82)
+    ax.set_xlim(xmin, xmax)
+    ax.set_ylim(ymin, ymax)
     ax.set_aspect("equal")
     ax.set_xticks([])
     ax.set_yticks([])
@@ -576,6 +592,14 @@ def _hcolorbar(fig, cmap, norm, label, cax_rect):
     from matplotlib.cm import ScalarMappable
     cb = fig.colorbar(ScalarMappable(norm=norm, cmap=cmap), cax=cax,
                       orientation="horizontal")
+    if isinstance(norm, BoundaryNorm):
+        # 分级边界在半整数上，图例标注各档包含的整数，避免出现“半条记录”。
+        groups = [(math.ceil(lo), math.floor(hi)) for lo, hi in zip(norm.boundaries, norm.boundaries[1:])]
+        cb.set_ticks([(lo + hi) / 2 for lo, hi in groups])
+        cb.set_ticklabels([str(lo) if lo == hi else f"{lo}~{hi}" for lo, hi in groups])
+    else:
+        cb.locator = MaxNLocator(nbins=6, integer=True, min_n_ticks=2)
+        cb.update_ticks()
     cb.set_label(label, fontsize=9)
     cb.ax.tick_params(labelsize=8)
     return cax
@@ -591,11 +615,11 @@ def _add_attrib(fig, attrib, y=0.012):
 # --------------------------------------------------------------------------
 # 图1：分省 choropleth（a: 总计数；b: 单选类别计数）
 # --------------------------------------------------------------------------
-def _fig1(events, geom, category):
+def _fig1(events, geom, category, period=None):
     _apply_rc()
     main = geom["main"]
     counts = _safe_agg(events)
-    cat_events = [e for e in events if _norm_prov(str(e.get("category") or "")) == _norm_prov(category)]
+    cat_events = [e for e in events if e.get("category") == category]
     cat_counts = _safe_agg(cat_events)
 
     # 无事件省份按 0 值着色（灰色仅用于图2 的无数据标注）
@@ -603,17 +627,16 @@ def _fig1(events, geom, category):
     counts = {n: counts.get(n, 0.0) for n in all_names}
     cat_counts = {n: cat_counts.get(n, 0.0) for n in all_names}
 
-    cmap = plt.get_cmap("YlOrRd")
-    norm_a = Normalize(vmin=0, vmax=max(max(counts.values()), 1))
-    norm_b = Normalize(vmin=0, vmax=max(max(cat_counts.values()), 1))
+    cmap = LinearSegmentedColormap.from_list("records", ["#F4F5F1", "#93C8BA", _PINE])
+    norm = Normalize(vmin=0, vmax=max(max(counts.values()), 1))
 
     fig = plt.figure(figsize=(13.2, 8.6), facecolor="white")
     axa = fig.add_axes([0.045, 0.30, 0.44, 0.60])
     axb = fig.add_axes([0.525, 0.30, 0.44, 0.60])
 
-    for ax, vals, norm, title in (
-        (axa, counts, norm_a, "(a) 事件按省计数"),
-        (axb, cat_counts, norm_b, f"(b) {category}·按省计数"),
+    for ax, vals, title in (
+        (axa, counts, "全部所选类别"),
+        (axb, cat_counts, category),
     ):
         _draw_boundaries(ax, main, fill_values=vals, cmap=cmap, norm=norm)
         # GS 标准底图：省面之上叠加国界线（含九段线）与群岛岸线细黑线
@@ -625,8 +648,9 @@ def _fig1(events, geom, category):
         _add_scale_bar(ax, geom)
         ax.set_title(title, fontsize=12, fontweight="bold", loc="left", pad=6)
 
-    _hcolorbar(fig, cmap, norm_a, "事件次数", [0.10, 0.17, 0.33, 0.018])
-    _hcolorbar(fig, cmap, norm_b, "事件次数", [0.58, 0.17, 0.33, 0.018])
+    _hcolorbar(fig, cmap, norm, "分省收录条数（两图同一色标）", [0.275, 0.17, 0.45, 0.018])
+    if period:
+        fig.text(0.05, 0.95, f"{period[0]} 至 {period[1]}    分省记录分布", fontsize=16, weight="bold")
     _add_attrib(fig, geom["attrib"], y=0.055)
     return fig
 
@@ -647,7 +671,7 @@ def _fig2(events, geom, period, compare_period):
     else:
         vmax = nz.max() if nz.size else 1
         norm = Normalize(vmin=-vmax, vmax=vmax)
-    cmap = plt.get_cmap("RdBu_r")
+    cmap = LinearSegmentedColormap.from_list("difference", ["#195990", "#F6F6F6", _CLAY])
 
     fig = plt.figure(figsize=(8.6, 9.0), facecolor="white")
     ax = fig.add_axes([0.06, 0.26, 0.88, 0.64])
@@ -659,11 +683,11 @@ def _fig2(events, geom, period, compare_period):
     _add_scs_inset(ax, geom)
     _add_north_arrow(ax)
     _add_scale_bar(ax, geom)
-    ax.set_title(f"事件计数差值  {period[0]}~{period[1]} 减去 {compare_period[0]}~{compare_period[1]}",
+    ax.set_title(f"分省记录差值   {period[0]} 至 {period[1]}  减去  {compare_period[0]} 至 {compare_period[1]}",
                  fontsize=12, fontweight="bold", loc="left", pad=6)
-    _hcolorbar(fig, cmap, norm, "差值（事件次数；蓝=减少，红=增加）",
-               [0.22, 0.115, 0.56, 0.022])
-    fig.text(0.06, 0.065, "注：斜线填充表示两个时间窗内均无事件记录的省份。",
+    _hcolorbar(fig, cmap, norm, "收录条数之差（蓝色为负，红色为正）",
+               [0.13, 0.145, 0.74, 0.022])
+    fig.text(0.06, 0.065, "斜线表示两个时段均无记录，浅色中点表示两段都有记录且条数相同。差值未按时长折算。",
              fontsize=8, color="0.35")
     _add_attrib(fig, geom["attrib"], y=0.015)
     return fig
@@ -672,130 +696,148 @@ def _fig2(events, geom, period, compare_period):
 # --------------------------------------------------------------------------
 # 图3：统计面板
 # --------------------------------------------------------------------------
-def _fig3(events):
+def _fig3(events, period=None):
+    """保留完整年份和离散等级，不对 1–4 级的少量观测拟合连续密度。"""
     _apply_rc()
-    fig, axes = plt.subplots(1, 3, figsize=(15.5, 5.2), facecolor="white")
-    axa, axb, axc = axes
-
-    # (a) 五大类构成堆叠柱（按年份）
+    fig, (axa, axb, axc) = plt.subplots(
+        1, 3, figsize=(15.5, 5.7), facecolor="white", gridspec_kw={"width_ratios": [1.4, 1, 1.12]})
     year_cat = defaultdict(Counter)
+    levels = Counter()
     for e in events:
-        d = _parse_date(e.get("date"))
-        cat = str(e.get("category") or "")
-        if d and cat:
-            year_cat[d[:4]][_norm_prov(cat)] += 1
-    years = sorted(year_cat)
-    cat_norm_map = {_norm_prov(c): c for c in CATEGORIES}
-    ordered_cats = list(cat_norm_map)
-    cat_colors = plt.get_cmap("Set2")(np.linspace(0, 1, len(ordered_cats)))
+        day = _parse_date(e.get("date"))
+        cat = e.get("category")
+        if day and cat in CATEGORIES:
+            year_cat[int(day[:4])][cat] += 1
+        level = e.get("severity")
+        if cat in CATEGORIES and level in (1, 2, 3, 4):
+            levels[(cat, level)] += 1
+    if period:
+        first, last = (int(day[:4]) for day in period)
+        fig.text(0.055, 0.91, f"{period[0]} 至 {period[1]}    历史记录构成", fontsize=16, weight="bold")
+    else:
+        first, last = min(year_cat, default=0), max(year_cat, default=-1)
+    years = list(range(first, last + 1))
     bottom = np.zeros(len(years))
-    for ci, cn in enumerate(ordered_cats):
-        vals = np.array([year_cat[y].get(cn, 0) for y in years], dtype=float)
-        axa.bar(years, vals, bottom=bottom, label=cat_norm_map[cn],
-                color=cat_colors[ci], edgecolor="white", linewidth=0.4, width=0.72)
+    colors = [_PINE, _CLAY, "#6096AC", "#D8AC62", "#87A689"]
+    for cat, color in zip(CATEGORIES, colors):
+        vals = [year_cat[y][cat] for y in years]
+        axa.bar(years, vals, bottom=bottom, label=cat, color=color, width=0.76)
         bottom += vals
-    axa.set_title("五类灾害构成（按年份）", fontsize=11, loc="left")
-    axa.set_ylabel("事件次数")
-    axa.legend(fontsize=7, frameon=False, ncol=2)
-    axa.tick_params(axis="x", rotation=45, labelsize=8)
+    axa.set_title("按年收录条数", fontsize=12, loc="left", weight="bold", pad=14)
+    axa.legend(fontsize=8, frameon=False, ncol=3, loc="upper left", bbox_to_anchor=(0, -0.15))
+    ticks = np.linspace(0, len(years)-1, num=min(8, len(years)), dtype=int)
+    axa.set_xticks([years[t] for t in ticks])
+    axa.yaxis.set_major_locator(MaxNLocator(integer=True, min_n_ticks=2))
+    axa.grid(axis="y", color="#E0E7E3")
 
-    # (b) Top10 省份横向条形
-    pc = _safe_agg(events)
-    top = sorted(pc.items(), key=lambda kv: kv[1], reverse=True)[:10]
+    top = sorted(_safe_agg(events).items(), key=lambda item: (-item[1], item[0]))[:10]
     if top:
-        labels = [k for k, _ in top][::-1]
-        vals = [v for _, v in top][::-1]
-        axb.barh(labels, vals, color="#3b6ea5", edgecolor="white", height=0.62)
+        labels, vals = zip(*reversed(top))
+        axb.barh(labels, vals, color=_PINE, height=0.6)
+        axb.set_xlim(0, max(vals) * 1.2)
         for y, v in enumerate(vals):
-            axb.text(v, y, f" {int(v)}", va="center", fontsize=8)
-    axb.set_title("Top10 省份", fontsize=11, loc="left")
-    axb.set_xlabel("事件次数")
-    axb.tick_params(labelsize=8)
+            axb.text(v, y, f"  {v}", va="center", fontsize=9)
+    else:
+        axb.text(0.5, 0.5, "没有可归省的记录", transform=axb.transAxes, ha="center")
+        axb.set_yticks([])
+    axb.set_title("分省收录条数（前十）", fontsize=12, loc="left", weight="bold", pad=14)
+    axb.set_xticks([])
+    axb.spines[:].set_visible(False)
 
-    # (c) 各类别 severity 分布小提琴图
-    datasets, positions = [], []
-    for pos, cn in enumerate(ordered_cats, 1):
-        arr = np.array([float(e.get("severity")) for e in events
-                        if _norm_prov(str(e.get("category") or "")) == cn
-                        and e.get("severity") is not None], dtype=float)
-        arr = arr[np.isfinite(arr)]
-        if arr.size and arr.min() == arr.max():
-            axc.scatter(pos, arr[0], color="#d1495b")
-        elif arr.size:
-            datasets.append(arr)
-            positions.append(pos)
-    if datasets:
-        vp = axc.violinplot(datasets, positions=positions, showmeans=True, showmedians=False)
-        for body in vp["bodies"]:
-            body.set_facecolor("#d1495b")
-            body.set_alpha(0.55)
-            body.set_edgecolor("0.2")
-    axc.set_xticks(range(1, len(CATEGORIES) + 1))
-    axc.set_xticklabels(CATEGORIES, rotation=30, ha="right", fontsize=8)
-    axc.set_ylim(0.8, 4.2)
-    axc.set_yticks([1, 2, 3, 4])
-    axc.set_ylabel("severity（1-4）")
-    axc.set_title("severity 分布（按类别）", fontsize=11, loc="left")
-
-    for ax, lab in zip(axes, ("(a)", "(b)", "(c)")):
-        ax.text(-0.02, 1.06, lab, transform=ax.transAxes, fontsize=13,
-                fontweight="bold", va="top", ha="right")
-    fig.tight_layout(rect=(0, 0, 1, 0.96))
+    # 每个点是一种类别与等级的组合，直接标注条数，避免用连续曲线表达离散分级。
+    if levels:
+        points = [(CATEGORIES.index(cat), level, count) for (cat, level), count in levels.items()]
+        xs, ys, _ = zip(*points)
+        axc.scatter(xs, ys, s=700, color=_PINE)
+        for x, y, count in points:
+            axc.text(x, y, str(count), color="white", ha="center", va="center", fontsize=9)
+    axc.set_xticks(range(len(CATEGORIES)), CATEGORIES)
+    axc.set_xlim(-0.5, len(CATEGORIES) - 0.5)
+    axc.set_ylim(0.45, 4.55)
+    axc.set_yticks([1, 2, 3, 4], ["1 级", "2 级", "3 级", "4 级"])
+    axc.set_title("各等级收录条数", fontsize=12, loc="left", weight="bold", pad=14)
+    axc.grid(axis="y", color="#E0E7E3")
+    axc.text(0, -0.22, "分级为资料编码，不代表实时预警等级。", transform=axc.transAxes, fontsize=9)
+    for ax in (axa, axb, axc):
+        ax.tick_params(length=0, pad=6, labelsize=9)
+        ax.set_axisbelow(True)
+        ax.spines[["top", "right", "left"]].set_visible(False)
+    fig.subplots_adjust(left=0.055, right=0.98, wspace=0.28, top=0.78, bottom=0.24)
     return fig
 
 
-# --------------------------------------------------------------------------
-# 主入口
-# --------------------------------------------------------------------------
+def _figure_bytes(make_figure, rows, *args, scope=""):
+    """预览和下载共用同一张图，避免重绘。Matplotlib 的全局状态按会话串行使用。"""
+    with _PLOT_LOCK, plt.rc_context():
+        fig = make_figure(rows, *args)
+        try:
+            usgs = sum(str(row.get("id", "")).startswith("usgs-") for row in rows)
+            source = "编纂资料与 USGS 目录分别计数" if usgs else "编纂资料"
+            note = textwrap.fill(scope, width=54) if scope else source
+            fig.text(0.5, -0.01, f"{note}\n记录条数不代表实际发生次数",
+                     fontsize=9, color="#425F60", ha="center", va="top")
+            buf = io.BytesIO()
+            fig.savefig(buf, format="png", dpi=200, bbox_inches="tight", pad_inches=0.22)
+            return buf.getvalue()
+        finally:
+            plt.close(fig)
+
+
+def _show_figure(title, period, make_figure, rows, *args, scope):
+    png = _figure_bytes(make_figure, rows, *args, scope=scope)
+    st.image(png, width="stretch")
+    suffix = f"_{period[0]}_{period[1]}" if period else ""
+    st.download_button(f"下载{title.split('_')[0]}原图（PNG）", png, file_name=f"{title}{suffix}.png",
+                       mime="image/png", on_click="ignore")
+
+
+@st.fragment
+def _figure_panel(events, period, compare_period, scope):
+    # 日期和来源由外层页面决定。只切换图表时不再查询 USGS。
+    with st.expander("分省地图、年度构成与原图下载", key="history_figures", on_change="rerun") as panel:
+        if not panel.open:
+            return
+        rows = filter_events(events, *period) if period else events
+        options = ["分省记录", "年度与等级"] if rows else []
+        if compare_period and period:
+            options.insert(1, "分省差值")
+        if not options:
+            st.info("主时段没有匹配的记录。")
+            return
+        chart = st.radio("选择图表", options, horizontal=True)
+        need_boundary = chart != "年度与等级" or any(not e.get("province") for e in rows)
+        pack = load_provinces() if need_boundary else None
+        if pack:
+            geom = _prep_geometry(pack)
+            events = _ensure_province(events, geom)
+            rows = filter_events(events, *period) if period else events
+        elif chart != "年度与等级":
+            st.warning("暂时无法读取省界，仍可使用上方统计与来源清单。")
+            return
+        if any(str(e.get("id", "")).startswith("usgs-") for e in events):
+            st.caption("USGS 记录按坐标尝试归省。无法归省的条目只计入时间与分类统计，"
+                       "不纳入省级计数。地震等级由震级换算，与编纂分级口径不同。")
+        if chart == "分省记录":
+            available = [cat for cat in CATEGORIES if any(e["category"] == cat for e in rows)]
+            category = st.radio("右图类别", available, horizontal=True)
+            _show_figure(f"分省记录_{category}", period, _fig1, rows, geom, category, period, scope=scope)
+        elif chart == "分省差值":
+            title = f"分省差值_对比{compare_period[0]}_{compare_period[1]}"
+            _show_figure(title, period, _fig2, events, geom, period, compare_period, scope=scope)
+        else:
+            _show_figure("年度与等级", period, _fig3, rows, period, scope=scope)
+
+
 def render_academic_figures(
     events: list[dict] | None,
     period: tuple[str, str] | None = None,
     compare_period: tuple[str, str] | None = None,
+    scope: str = "",
 ) -> None:
-    """从两窗的事件并集绘图。图1和图3只用主窗，图2按各窗独立计数。"""
-    _apply_rc()
-
+    """按需绘制。分省图和统计组图使用主时段，差值图在两个时段独立计数。"""
     if events is None:
         events = load_events()
     if not events:
-        st.info("暂无事件数据，无法绘制学术图表。")
+        st.info("所选时段没有匹配的记录。")
         return
-
-    pack = load_provinces()
-    st.subheader("学术期刊风格组图")
-
-    if pack:
-        geom = _prep_geometry(pack)
-        events = _ensure_province(events, geom)
-    window_events = filter_events(events, *period) if period else events
-    if not window_events:
-        st.info("主窗暂无事件记录。")
-
-    if pack:
-        # 图1：a/b 面板（b 为单选类别）
-        if window_events:
-            present = [cat for cat in CATEGORIES if any(e["category"] == cat for e in window_events)]
-            category = st.radio("图1(b) 灾害类别", present, horizontal=True)
-            st.caption(f"时间窗：{period[0]} ~ {period[1]}" if period else "时间窗：全部数据")
-            fig1 = _fig1(window_events, geom, category)
-            st.pyplot(fig1)
-            plt.close(fig1)
-
-        # 图2：差值图（仅在提供 compare_period 时绘制）
-        if compare_period is not None and period is not None:
-            fig2 = _fig2(events, geom, period, compare_period)
-            st.pyplot(fig2)
-            plt.close(fig2)
-        elif compare_period is not None:
-            st.warning("图2 差值图需要同时提供 period 与 compare_period，已跳过。")
-    else:
-        st.warning(
-            "未配置合规省界数据（建议从天地图1:100万或标准地图服务下载），"
-            "地图功能暂不可用"
-        )
-
-    # 图3：统计面板（不依赖边界数据）
-    if window_events:
-        fig3 = _fig3(window_events)
-        st.pyplot(fig3)
-        plt.close(fig3)
+    _figure_panel(events, period, compare_period, scope)

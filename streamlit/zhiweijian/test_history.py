@@ -114,7 +114,7 @@ class HistoryTests(unittest.TestCase):
                 patch.object(viz, "render_academic_figures") as render, \
                 patch("urllib.request.urlopen") as get:
             app = AppTest.from_file(str(Path(__file__).with_name("app.py")), default_timeout=20).run()
-            app.radio[0].set_value("📊 灾害数据可视化").run()
+            app.sidebar.radio[0].set_value("📊 灾害数据可视化").run()
             app.toggle[0].set_value(True).run()
             for field, day in zip(app.date_input, LUDING + JISHISHAN):
                 field.set_value(date.fromisoformat(day))

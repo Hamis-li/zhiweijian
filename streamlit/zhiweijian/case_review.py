@@ -87,12 +87,25 @@ def read_bundle(raw):
     return entries
 
 
-def add_bundle(library, raw):
+def import_bundle(library, raw):
+    """Return the full import scope including items that were already present."""
     incoming = read_bundle(raw)
     new = {key: {"material": value} for key, value in incoming.items() if key not in library}
     _check(len(library) + len(new) <= MAX_ITEMS, "本次会话最多存放 50 篇材料，请先导出并清理。")
     library.update(new)
-    return len(new)
+    return len(new), tuple(incoming)
+
+
+def add_bundle(library, raw):
+    return import_bundle(library, raw)[0]
+
+
+def receipt(library, scope):
+    """A matching hint, never a transferable approval. Omit removed materials."""
+    entries = [{"material_id": key, "state": "linked" if "target" in library[key] else "pending"}
+               for key in dict.fromkeys(scope) if key in library]
+    _check(1 <= len(entries) <= MAX_ITEMS, "所选范围没有可导出的材料。")
+    return {"schema": "zhiweijian.receipt.v1", "entries": entries}
 
 
 def collect_events(curated, library):
