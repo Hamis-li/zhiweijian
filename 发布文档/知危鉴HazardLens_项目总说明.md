@@ -73,7 +73,7 @@
 | 8 | 应急管理部·全国自然灾害基本情况通报 | 历史事件编纂集主要出处（损失/等级口径） | https://www.mem.gov.cn/ | 公开发布 |
 | 9 | 中国气象局 / 水利部 / 自然资源部海洋灾害通报 | 气象/洪涝/海洋灾害事件出处 | https://www.cma.gov.cn/ ｜ https://www.mwr.gov.cn/ ｜ https://www.mnr.gov.cn/ | 公开发布 |
 | 10 | 中国地震局 / USGS | 地震事件出处 | https://www.cea.gov.cn/ | 公开发布 |
-| 11 | **GS(2020)4619 标准地图**（自然资源部） | 全部中国地图的合规底图（34省面+九段线，图注"底图无修改"） | 标准地图服务：http://bzdt.ch.mnr.gov.cn/ ｜ 本机：`E:\ATAIFEN\SHUJU\中国标准地图-审图号GS(2020)4619号-shp格式\` | 免费商用需遵循审图号规则 |
+| 11 | 标准地图 | 可选底图 | [自然资源部标准地图服务](https://bzdt.ch.mnr.gov.cn/) |
 | 12 | 阿里 DataV GeoAtlas | 云端部署时的边界兜底（含九段线） | https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json | 公开 |
 | 13 | 天地图 1:100 万行政边界 | 备选省级边界（本项目台风论文线常用） | https://www.webmap.cn/ | 公开 |
 | 14 | GB/T 29639-2020《生产经营单位生产安全事故应急预案编制导则》 | 应急方案模块的规范依据 | 全国标准信息公共服务平台 https://std.samr.gov.cn/ | 国标 |
@@ -84,7 +84,7 @@
 ## 五、技术实现说明（语言 · 库 · 制图 · 部署）
 
 ### 5.1 语言与运行环境
-- **Python 3.11+**（Streamlit Cloud 实际运行 3.11；本机制图自检用 `D:\Program Files\Python314\python.exe`）。
+- Python 的版本与依赖安装方法见项目 README。
 
 ### 5.2 库清单（`requirements.txt`）
 | 库 | 用途 |
@@ -107,7 +107,7 @@
 
 ### 5.4 部署方式（GitHub 加什么）
 ```
-本地编码 → git commit/push → GitHub (github.com/Hamis-li/zhiweijian)
+提交到 GitHub 主分支
         → Streamlit Cloud 自动拉取重建（Main file path: streamlit/zhiweijian/app.py）
         → 在线 Demo（*.streamlit.app）
 ```
@@ -140,13 +140,3 @@
 | **向 MERGE/EM-DAT 规模化** | 接入其中国子集并按契约转换，事件量从"展示示例"升级为"全量分析" |
 
 ---
-
-## 附：发布文档清单（本文件夹即发布包）
-
-> 注：下表为建库初期快照；当前发布文档已扩至 12 份（新增总日志/任务卡/整理纪要等），**以文件夹实际清单为准**。
-
-| 文件 | 内容 |
-|---|---|
-| `知危鉴HazardLens_项目总说明.md` | 本文（总纲：品牌/定位/数据/技术/展望） |
-| `知危鉴_项目说明文档.md` | 仓库架构与全部模块、函数、设计取舍、现存问题 |
-| `数据与可视化说明.md` | 分类标准映射、逐图数据来源→处理链→图型说明、参考图风格对照、合规声明 |
