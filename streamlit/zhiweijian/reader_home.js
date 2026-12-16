@@ -31,9 +31,13 @@ function createHome({archive, records, dossiers, report, state, icon, link, meta
     return `<div class="line"><h2>${state.year ? state.year+" 年　" : ""}${selected.length} 篇专题 · ${rows.length} 条记录</h2>
       <span class="rule"></span><button data-do="clear">清除搜索 ${icon("close")}</button></div>
       ${follow ? track() : ""}
-      ${state.query.trim() ? `<div class="moreSearch"><button data-do="search">查“${esc(state.query.slice(0,36))}”的报道、图片与调查报告 ${icon("arrow")}</button></div>` : ""}
+      ${state.query.trim() ? `<div class="moreSearch"><button data-do="search">查“${esc(state.query.slice(0,36))}”的报道、图片与调查报告 ${icon("arrow")}</button>
+        ${data.standalone ? '<small>离线生成，只使用本文件内的资料。</small>' :
+          `<label><input type="checkbox" id="topicOnline" ${state.localTopic?"":"checked"}> 联网查找</label>
+          <small>${state.localTopic?"仅整理站内资料。":"生成时会把检索词发送给央视网和中国新闻网，请勿输入个人信息。"}</small>`}</div>` : ""}
+      <p id="topicError" role="status"></p>
       ${selected.length ? `<div class="cards">${selected.map(card).join("")}</div>` : ""}
-      ${!follow && !rows.length && !selected.length ? '<p class="empty">没有找到相关资料。试试地名、年份或灾种，如“舟曲”或“台风”。</p>' : ""}
+      ${!follow && !rows.length && !selected.length ? '<p class="empty">编纂库暂无匹配记录。点击「生成专题」继续查找，或补充年份、地点和事件类型。</p>' : ""}
       <div class="matches">${rows.map(r=>`<button data-record="${esc(r.id)}">
         <time>${esc(r.date)}</time><b>${esc(r.name)}</b><span>${esc(r.province)}</span>
         <span>${esc(r.subtype)}</span><code>${esc(r.id)}</code>${icon("arrow")}</button>`).join("")}</div>`
@@ -57,15 +61,17 @@ function createHome({archive, records, dossiers, report, state, icon, link, meta
   function home() {
     return `<div class="bar"><div class="titling"><h1>研究首页</h1>
       <span>${dossiers.length} 篇专题　·　${records.length} 条编纂记录</span></div>
-      <label class="lookup">${icon("search")}<input type="search" autocomplete="off" aria-label="检索专题和编纂记录"
-        placeholder="搜索事件、地区或来源" value="${esc(state.query)}" maxlength="120"><kbd>/</kbd></label></div>
+      <div class="topicLaunch"><label class="lookup">${icon("search")}<input type="search" autocomplete="off" aria-label="检索专题和编纂记录"
+        placeholder="输入案例名，回车生成专题" value="${esc(state.query)}" maxlength="90"><kbd>/</kbd></label>
+        <button class="startTopic" data-do="topic">生成专题 ${icon("arrow")}</button></div></div>
       <div id="results">${body()}</div>`
   }
   function record() {
     const r = archive.index.get(state.record)
     const available = dossiers.filter(d=>d.event_ids.includes(r.id))
     return `<div class="actions"><button class="back" data-do="return">${icon("back")}返回上一页</button></div>
-      <article class="intro"><div class="eyebrow">编纂记录　/　${esc(r.id)}</div>
+      <article class="intro"><div class="eyebrow">编纂记录　/　${esc(r.id)}
+      <button data-do="topic" data-local-name="${esc(r.date+" "+r.name)}">整理站内资料生成专题 ${icon("arrow")}</button></div>
       <h1>${esc(r.name)}</h1><p>${esc(r.date)}　·　${esc(r.province)}　·　${esc(r.category)} / ${esc(r.subtype)}</p></article>
       <section class="panel"><h2>编纂出处</h2><p>${esc(r.source)}</p>
       ${r.source_url ? link(r.source_url, "访问来源网站") : ""}<p class="fine">部分编纂记录指向发布机构的栏目，报告与具体材料请核对专题中的资料出处。</p></section>

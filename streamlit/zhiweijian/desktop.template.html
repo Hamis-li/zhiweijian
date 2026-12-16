@@ -14,6 +14,7 @@ $styles
   <div class="mast">$mark<div>知危鉴<small>灾害调查与复盘</small></div></div>
   <nav aria-label="阅读位置">
     <button id="homeLink" aria-current="page">研究首页</button>
+    <button id="topicLink">生成案例专题</button>
     <button id="watchLink">会宁地震</button>
     <button id="reportsLink">调查报告</button>
     <button id="compareLink">双案对照</button>
@@ -30,6 +31,10 @@ $styles
 <main id="field">
   <noscript>请启用浏览器的 JavaScript 功能再打开此文件。也可以通过左侧入口阅读 GitHub 中的公开资料。</noscript>
   <div id="desk" aria-label="公开专题"></div>
+  <section id="subject" hidden>
+    <div class="sectionHead"><h1 tabindex="-1">生成案例专题</h1></div>
+    <div id="case-builder" lang="zh-CN"></div>
+  </section>
   <section class="watch" id="event" hidden>
     <div class="sectionHead"><h1 tabindex="-1">事件跟踪</h1>
       <a href="$app?story=updates" target="_blank" rel="noopener noreferrer">联网查看后续通报 ↗</a></div>

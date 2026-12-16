@@ -4,7 +4,8 @@ export default function mount({parentElement, data, setTriggerValue}) {
   const {records,dossiers,report,view,start,standalone} = data
   const archive = createArchive(dossiers,records,report)
   const {books,index,nodes,events,initialState} = archive
-  const controller = new AbortController()
+  root.__readerHandlers?.abort()
+  const controller = root.__readerHandlers = new AbortController()
   const signal = controller.signal
   const esc = escapeReader
   const $ = s => root.querySelector(s)
@@ -80,6 +81,19 @@ export default function mount({parentElement, data, setTriggerValue}) {
   function step(delta) {
     const group=nodes(state.lane)
     chooseNode(group[group.indexOf(state.event)+delta])
+  }
+  function buildTopic(recordName) {
+    const raw=(recordName || state.query).trim()
+    if (!raw) return setTriggerValue("jump",{view:"topic",name:""})
+    const p=topicPlan(raw,data.catalogue)
+    if (!p.name) {
+      if (recordName) return setTriggerValue("jump",{view:"topic",name:""})
+      $("#topicError").textContent="请输入公开的事件名称，可加上年份和地点。请勿填写网址或个人信息。"
+      return
+    }
+    const local=!!(recordName || standalone || state.localTopic)
+    setTriggerValue("jump",{view:"topic",name:p.name,terms:p.terms,local,
+      online:!local && !p.ambiguous && (!p.broad || !!p.event)})
   }
   function showHome() {
     if (!standalone && view==="compare") return setTriggerValue("jump","home")
@@ -177,6 +191,7 @@ export default function mount({parentElement, data, setTriggerValue}) {
         return
       }
       case "watch": return setTriggerValue("jump","watch")
+      case "topic": return buildTopic(a.localName)
       case "reports": return setTriggerValue("jump","reports")
       case "search": return setTriggerValue("jump",{view:"search",query:state.query})
       case "share": return share()
@@ -203,6 +218,11 @@ export default function mount({parentElement, data, setTriggerValue}) {
     $("#results").innerHTML=body()
   },{signal})
   root.addEventListener("change",e=>{
+    if (e.target.id==="topicOnline") {
+      state.localTopic=!e.target.checked
+      $("#results").innerHTML=body()
+      return $("#topicOnline").focus()
+    }
     if (!e.target.matches("select[data-slot]")) return
     const slot=e.target.dataset.slot, key=e.target.value
     if (books.has(key) && key!==(slot==="0"?state.second:state.first)) {
@@ -212,6 +232,10 @@ export default function mount({parentElement, data, setTriggerValue}) {
   },{signal})
   root.addEventListener("keydown",e=>{
     if (e.isComposing) return
+    if (e.target.matches("input[type=search]") && e.key==="Enter") {
+      e.preventDefault()
+      return buildTopic()
+    }
     if (e.target.matches("input[type=search]") && e.key==="Escape") {
       e.preventDefault()
       clearSearch()

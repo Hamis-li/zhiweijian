@@ -10,6 +10,7 @@ from dossiers import DOSSIERS
 from zhengzhou_report import REPORT
 from public_routes import EVENT_IDS
 from watch_sources import APP, EXTRACTOR, GALLERY
+from topic_catalog import catalog
 
 BASE = Path(__file__).parent
 HTML = '<div id="desk" lang="zh-CN"></div>'
@@ -33,6 +34,7 @@ EXTRAS = {
 def public_data(view="home", dark=False, start=None, location=None, image_key=None, *, asset=_asset):
     # Only send public records, never items from a user's review workspace.
     return {"dossiers": DOSSIERS, "report": REPORT, "records": load_events(),
+            "catalogue": catalog(),
             "cover": asset("rain.webp"), "plates": asset("plates.webp"),
             "view": view, "dark": dark, "start": start, "location": location or {},
             "eventIds": EVENT_IDS, "app": APP, "extractor": EXTRACTOR, "gallery": GALLERY,
@@ -43,6 +45,9 @@ def public_data(view="home", dark=False, start=None, location=None, image_key=No
 
 
 def route_jump(value, records):
+    if isinstance(value, dict) and value.get("view") == "topic":
+        request = {k: value.get(k) for k in ("name", "terms", "online", "local")} if value.get("name") else {}
+        return {"next_module": "事件跟踪", "watch_entry": "生成专题", "topic_request": request}
     if value in ("watch", "reports"):
         return {"next_module": "事件跟踪", "watch_entry": "会宁地震" if value == "watch" else "调查报告"}
     if isinstance(value, dict) and value.get("view") == "search" and isinstance(value.get("query"), str):
@@ -62,7 +67,7 @@ def route_jump(value, records):
     return {}
 
 
-READER_SCRIPTS = ("brief.js", "reader_model.js", "reader_home.js", "reader_photos.js",
+READER_SCRIPTS = ("brief.js", "topic_model.js", "reader_model.js", "reader_home.js", "reader_photos.js",
                   "reader_article.js", "reader.js")
 
 

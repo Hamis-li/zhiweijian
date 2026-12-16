@@ -14,7 +14,7 @@ from watch_sources import (AERIAL, EXTRACTOR, FEEDS, GALLERY, OBS, REPORTS, UPDA
 from zhengzhou_report import REPORT
 
 HERE = Path(__file__).parent
-OPTIONS = ("会宁地震", "通报与报道", "查其他事件", "调查报告")
+OPTIONS = ("生成专题", "会宁地震", "通报与报道", "查其他事件", "调查报告")
 
 
 def _link(url, label, cls=""):
@@ -155,6 +155,11 @@ def _set_query(value):
     st.session_state.watch_query = value
 
 
+def _prepare_topic(terms):
+    st.session_state.topic_request = {"name": terms, "local": True}
+    st.session_state.watch_entry = "生成专题"
+
+
 @st.fragment(run_every=600)
 def _find_event():
     st.subheader("按地区和灾种追踪")
@@ -166,6 +171,7 @@ def _find_event():
             st.button(label, on_click=_set_query, args=(label,), key="quick_"+label)
     if not terms.strip():
         return
+    st.button("带入专题，整理本站资料", on_click=_prepare_topic, args=(terms,), key="build_from_sources")
     links = search_links(terms)
     _block('<div class="w-actions">' + "".join(_link(link, title, "w-cta" if i == 0 else "")
            for i, (title, link) in enumerate(links.items())) + '</div>')
@@ -254,11 +260,16 @@ def watch(dark=False):
     st.title("事件跟踪")
     if name := st.session_state.pop("watch_entry", None):
         st.session_state.watch_view = name
+    elif "watch_view" not in st.session_state:
+        st.session_state.watch_view = "会宁地震"
     if query := st.session_state.pop("watch_prefill", None):
         st.session_state.watch_query = query
     section = st.radio("事件跟踪视图", OPTIONS, key="watch_view", horizontal=True,
                        label_visibility="collapsed")
-    if section == "通报与报道":
+    if section == "生成专题":
+        from topic_ui import show_builder
+        show_builder(dark)
+    elif section == "通报与报道":
         _latest()
         with st.expander("查看有明确统计时点的摘编"):
             _block(event_digest())

@@ -14,7 +14,7 @@ function startDesktop(mount) {
     }
   }
   function show(page,name) {
-    for (const el of [root,$("#event"),$("#lookup")]) el.hidden = el.id !== page
+    for (const el of [root,$("#event"),$("#lookup"),$("#subject")]) el.hidden = el.id !== page
     active(name)
     window.scrollTo(0,0)
     if (page !== "desk") $("#"+page+" h1").focus({preventScroll:true})
@@ -85,21 +85,32 @@ function startDesktop(mount) {
     show("lookup", reports ? "reportsLink" : "searchLink")
     terms.focus()
   }
+  let releaseTopic
+  function topic(open) {
+    releaseTopic?.()
+    show("subject","topicLink")
+    releaseTopic=mountTopic($("#case-builder"),{
+      catalogue:data.catalogue,offline:true,dark:isDark(),open,css:data.topicCss,
+      openBook:e=>e.book?openTopic("timeline",e.book):show("event","watchLink")
+    })
+  }
   function jump(_,value) {
+    if (value?.view==="topic") return topic(value.name)
     if (value==="watch") show("event","watchLink")
     else if (value==="reports") inspect(true)
     else if (value?.view==="search") inspect(false,value.query)
   }
   const start = options => mount({parentElement:field, data:{...data,dark:isDark(),...options},setTriggerValue:jump})
   let dispose=start({})
-  function openTopic(section) {
+  function openTopic(section,key="zhengzhou-2021") {
     dispose()
     show("desk","homeLink")
-    dispose=start({start:"zhengzhou-2021",location:{section}})
+    dispose=start({start:key,location:{section}})
     root.querySelector("h1").setAttribute("tabindex","-1")
     root.querySelector("h1").focus()
   }
   $("#watchLink").addEventListener("click", () => show("event","watchLink"))
+  $("#topicLink").addEventListener("click", () => topic())
   $("#reportsLink").addEventListener("click", () => inspect(true))
   $("#searchLink").addEventListener("click", () => inspect(false))
   for (const name of ["homeLink","compareLink"]) {
@@ -109,6 +120,7 @@ function startDesktop(mount) {
   $("#theme").addEventListener("click", () => {
     document.body.classList.toggle("night")
     root.classList.toggle("night",isDark())
+    $("#case-builder").classList.toggle("tp-dark",isDark())
     $("#theme").setAttribute("aria-pressed",String(isDark()))
     $("#theme").textContent=isDark() ? "浅色模式" : "深色模式"
   })

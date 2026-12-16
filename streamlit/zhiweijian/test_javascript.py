@@ -15,7 +15,7 @@ class ReaderJavascriptTests(unittest.TestCase):
         if int(version.split(".")[0]) < 20:
             self.skipTest("Install Node.js 20+ to run the reader tests")
         result = subprocess.run(
-            [node, "--test", "test_brief.cjs", "test_reader.cjs"],
+            [node, "--test", "test_brief.cjs", "test_reader.cjs", "test_topic.cjs"],
             cwd=Path(__file__).resolve().parent,
             env={**os.environ, "PYTHON": sys.executable},
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
