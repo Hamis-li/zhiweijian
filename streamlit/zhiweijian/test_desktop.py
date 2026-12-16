@@ -44,7 +44,10 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(len(data["reports"]), len(REPORTS))
         self.assertEqual(set(data), {"app", "cover", "plates", "dossiers", "report", "records",
                                     "photos", "view", "dark", "start", "location", "eventIds",
-                                    "extractor", "gallery", "standalone", "stories", "reports", "notes"})
+                                    "extractor", "gallery", "standalone", "stories", "reports", "notes",
+                                    "catalogue", "topicCss"})
+        self.assertGreaterEqual(len(data["catalogue"]["reports"]), 40)
+        self.assertNotIn("live", data["catalogue"])
         self.assertEqual(data["location"], {})
         self.assertIsNone(data["start"])
         for image in data["photos"]["collection"].values():

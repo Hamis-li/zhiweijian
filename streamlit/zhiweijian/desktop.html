@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="reader.css">
 <link rel="stylesheet" href="watch.css">
 <link rel="stylesheet" href="desktop.css">
+<link rel="stylesheet" href="topic.css">
 </head>
 <body>
 <aside id="shelf">
@@ -20,6 +21,7 @@ stroke="#e8c795" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"
 <circle cx="29" cy="13" r="2.7" stroke="none" fill="#e8c795"/></svg><div>知危鉴<small>灾害调查与复盘</small></div></div>
   <nav aria-label="阅读位置">
     <button id="homeLink" aria-current="page">研究首页</button>
+    <button id="topicLink">生成案例专题</button>
     <button id="watchLink">会宁地震</button>
     <button id="reportsLink">调查报告</button>
     <button id="compareLink">双案对照</button>
@@ -36,6 +38,10 @@ stroke="#e8c795" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"
 <main id="field">
   <noscript>请启用浏览器的 JavaScript 功能再打开此文件。也可以通过左侧入口阅读 GitHub 中的公开资料。</noscript>
   <div id="desk" aria-label="公开专题"></div>
+  <section id="subject" hidden>
+    <div class="sectionHead"><h1 tabindex="-1">生成案例专题</h1></div>
+    <div id="case-builder" lang="zh-CN"></div>
+  </section>
   <section class="watch" id="event" hidden>
     <div class="sectionHead"><h1 tabindex="-1">事件跟踪</h1>
       <a href="https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?story=updates" target="_blank" rel="noopener noreferrer">联网查看后续通报 ↗</a></div>
@@ -1725,6 +1731,1908 @@ stroke="#e8c795" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"
    "source_url": "https://www.kepuhunan.org.cn/xwzx/20020133.shtml"
   }
  ],
+ "catalogue": {
+  "events": [
+   {
+    "id": "hw-001",
+    "name": "吉林永吉特大洪水",
+    "date": "2010-07-28",
+    "province": "吉林",
+    "query": "",
+    "aliases": [
+     "hw-001"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-002",
+    "name": "北京'7·21'特大暴雨",
+    "date": "2012-07-21",
+    "province": "北京",
+    "query": "北京 721 暴雨",
+    "aliases": [
+     "北京721",
+     "北京721暴雨",
+     "hw-002"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-003",
+    "name": "四川盆地'7·9'暴雨洪涝（都江堰特大山洪）",
+    "date": "2013-07-09",
+    "province": "四川",
+    "query": "",
+    "aliases": [
+     "hw-003"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-004",
+    "name": "长江中下游梅雨期特大暴雨",
+    "date": "2016-07-01",
+    "province": "湖北",
+    "query": "",
+    "aliases": [
+     "hw-004"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-005",
+    "name": "台风'温比亚'致山东寿光洪涝",
+    "date": "2018-08-19",
+    "province": "山东",
+    "query": "",
+    "aliases": [
+     "hw-005"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-006",
+    "name": "长江流域特大洪水",
+    "date": "2020-07-17",
+    "province": "湖北",
+    "query": "",
+    "aliases": [
+     "hw-006"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-007",
+    "name": "郑州'7·20'特大暴雨",
+    "date": "2021-07-20",
+    "province": "河南",
+    "query": "郑州 暴雨",
+    "aliases": [
+     "郑州720",
+     "河南郑州暴雨",
+     "河南720暴雨",
+     "郑州暴雨",
+     "郑州洪水",
+     "hw-007"
+    ],
+    "book": "zhengzhou-2021",
+    "rows": [
+     {
+      "date": "2022-01-21",
+      "kind": "专题出处",
+      "publisher": "新华社（应急管理部发布）",
+      "title": "国务院调查组相关负责人就河南郑州“7·20”特大暴雨灾害调查工作答记者问",
+      "url": "https://www.mem.gov.cn/xw/bndt/202201/t20220121_407135.shtml",
+      "note": "河南本轮强降雨开始，最初两天主要集中在豫北，19日至20日暴雨中心南移至郑州。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2022-01-21",
+      "kind": "调查报告",
+      "publisher": "国务院灾害调查组",
+      "title": "河南郑州“7·20”特大暴雨灾害调查报告",
+      "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/202201/P020220121639049697767.pdf",
+      "note": "登封市20时启动防汛Ⅳ级应急响应，23时30分决定直接升至Ⅰ级。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2022-01-21",
+      "kind": "专题出处",
+      "publisher": "新华社（应急管理部发布）",
+      "title": "河南郑州“7·20”特大暴雨灾害调查报告公布",
+      "url": "https://www.mem.gov.cn/xw/bndt/202201/t20220121_407106.shtml",
+      "note": "河南郑州“7·20”特大暴雨灾害调查报告公布，调查组认定极端暴雨引发内涝、河流洪水、山洪滑坡等多种灾害。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2021-07-21",
+      "kind": "图集",
+      "publisher": "新华社",
+      "title": "郑州东站候车厅的雨中现场",
+      "url": "https://www.news.cn/photo/2021-07/21/c_1127676227.htm",
+      "note": "影像拍摄于 7 月 20 日，图集在次日发布。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     }
+    ]
+   },
+   {
+    "id": "hw-008",
+    "name": "京津冀极端降雨（'杜苏芮'残余环流）",
+    "date": "2023-07-29",
+    "province": "河北",
+    "query": "京津冀 暴雨",
+    "aliases": [
+     "hw-008"
+    ],
+    "book": "doksuri-2023",
+    "rows": [
+     {
+      "date": "2023-07-28",
+      "kind": "专题出处",
+      "publisher": "福建省应急管理厅",
+      "title": "省防指将防台风应急响应降为Ⅲ级并维持防暴雨应急响应I级",
+      "url": "https://yjt.fujian.gov.cn/zwgk/dtyw/yjyw/202307/t20230728_6216561.htm",
+      "note": "9时55分，“杜苏芮”在福建晋江沿海登陆。21时，福建省防指将防台风应急响应降为Ⅲ级，防暴雨应急响应仍为Ⅰ级。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2023-08-01",
+      "kind": "专题出处",
+      "publisher": "国家航天局",
+      "title": "风云卫星实时严密监测京津冀强降雨",
+      "url": "https://www.cnsa.gov.cn/n6758823/n6758838/c10084608/content.html",
+      "note": "残余环流北上影响京津冀，中央气象台18时将暴雨预警升级至红色。气象部门利用风云卫星持续监测雨带。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2023-08-01",
+      "kind": "专题出处",
+      "publisher": "北京发布（北京市水务局转载）",
+      "title": "京津冀协同调度永定河流域因强降雨引发的大洪水",
+      "url": "https://swj.beijing.gov.cn/swdt/swyw/202308/t20230801_3211428.html",
+      "note": "永定河上游的北京斋堂水库提前预泄，为后续来水腾出库容。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2023-07-29",
+      "kind": "专题出处",
+      "publisher": "中国气象局（人民日报客户端转载）",
+      "title": "为何“杜苏芮”致千里之外京津冀极端强降雨？",
+      "url": "https://www.peopleapp.com/column/30035401912-500000454173",
+      "note": "",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     }
+    ]
+   },
+   {
+    "id": "hw-009",
+    "name": "台风'彩虹'（湛江登陆）",
+    "date": "2015-10-04",
+    "province": "广东",
+    "query": "",
+    "aliases": [
+     "hw-009"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-010",
+    "name": "台风'山竹'（台山登陆）",
+    "date": "2018-09-16",
+    "province": "广东",
+    "query": "台风 山竹",
+    "aliases": [
+     "山竹台风",
+     "香港山竹",
+     "hw-010",
+     "超强台风'山竹'风暴潮",
+     "hw-069"
+    ],
+    "book": "mangkhut-2018",
+    "rows": [
+     {
+      "date": "2018-10-03",
+      "kind": "专题出处",
+      "publisher": "香港天文台",
+      "title": "二零一八年九月天气回顾",
+      "url": "https://www.hko.gov.hk/sc/wxinfo/pastwx/mws2018/mws201809.htm",
+      "note": "“山竹”凌晨在菲律宾吕宋岛登陆，穿过吕宋北部后横越南海北部，移向广东沿岸。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2018-09-16",
+      "kind": "专题出处",
+      "publisher": "中国天气网（国家应急广播网转载）",
+      "title": "台风登陆后广东仍有特大暴雨 16日夜局地阵风14-15级",
+      "url": "https://www.cneb.gov.cn/2018/09/16/ARTI1537099287510169.shtml",
+      "note": "17时，“山竹”以强台风级在广东江门台山海宴镇沿海登陆，登陆时中心附近最大风力14级。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2018-10-29",
+      "kind": "专题出处",
+      "publisher": "香港天文台",
+      "title": "令我们觉醒的「山竹」",
+      "url": "https://www.hko.gov.hk/sc/blog/00000216.htm",
+      "note": "",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     }
+    ]
+   },
+   {
+    "id": "hw-011",
+    "name": "超强台风'利奇马'（温岭登陆）",
+    "date": "2019-08-10",
+    "province": "浙江",
+    "query": "",
+    "aliases": [
+     "hw-011"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-012",
+    "name": "台风'烟花'（舟山登陆）",
+    "date": "2021-07-25",
+    "province": "浙江",
+    "query": "",
+    "aliases": [
+     "hw-012"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-013",
+    "name": "台风'杜苏芮'（晋江登陆）",
+    "date": "2023-07-28",
+    "province": "福建",
+    "query": "台风 杜苏芮",
+    "aliases": [
+     "杜苏芮台风",
+     "hw-013"
+    ],
+    "book": "doksuri-2023",
+    "rows": [
+     {
+      "date": "2023-07-28",
+      "kind": "专题出处",
+      "publisher": "福建省应急管理厅",
+      "title": "省防指将防台风应急响应降为Ⅲ级并维持防暴雨应急响应I级",
+      "url": "https://yjt.fujian.gov.cn/zwgk/dtyw/yjyw/202307/t20230728_6216561.htm",
+      "note": "9时55分，“杜苏芮”在福建晋江沿海登陆。21时，福建省防指将防台风应急响应降为Ⅲ级，防暴雨应急响应仍为Ⅰ级。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2023-08-01",
+      "kind": "专题出处",
+      "publisher": "国家航天局",
+      "title": "风云卫星实时严密监测京津冀强降雨",
+      "url": "https://www.cnsa.gov.cn/n6758823/n6758838/c10084608/content.html",
+      "note": "残余环流北上影响京津冀，中央气象台18时将暴雨预警升级至红色。气象部门利用风云卫星持续监测雨带。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2023-08-01",
+      "kind": "专题出处",
+      "publisher": "北京发布（北京市水务局转载）",
+      "title": "京津冀协同调度永定河流域因强降雨引发的大洪水",
+      "url": "https://swj.beijing.gov.cn/swdt/swyw/202308/t20230801_3211428.html",
+      "note": "永定河上游的北京斋堂水库提前预泄，为后续来水腾出库容。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2023-07-29",
+      "kind": "专题出处",
+      "publisher": "中国气象局（人民日报客户端转载）",
+      "title": "为何“杜苏芮”致千里之外京津冀极端强降雨？",
+      "url": "https://www.peopleapp.com/column/30035401912-500000454173",
+      "note": "",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     }
+    ]
+   },
+   {
+    "id": "hw-014",
+    "name": "台风'苏拉'（珠海登陆）",
+    "date": "2023-09-02",
+    "province": "广东",
+    "query": "",
+    "aliases": [
+     "hw-014"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-015",
+    "name": "超强台风'摩羯'（文昌登陆）",
+    "date": "2024-09-06",
+    "province": "海南",
+    "query": "台风 摩羯",
+    "aliases": [
+     "海南摩羯",
+     "摩羯台风",
+     "hw-015"
+    ],
+    "book": "",
+    "rows": [
+     {
+      "date": "2024-09-06",
+      "kind": "官方通报",
+      "publisher": "应急管理部",
+      "title": "针对台风“摩羯”对海南的影响启动救灾应急响应",
+      "url": "https://www.mem.gov.cn/xw/yjglbgzdt/202409/t20240906_500220.shtml",
+      "note": "",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2024-09-07",
+      "kind": "图集",
+      "publisher": "中国新闻网",
+      "title": "超强台风“摩羯”影响海南文昌",
+      "url": "https://www.chinanews.com.cn/tp/hd2011/2024/09-07/1121572.shtml",
+      "note": "",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     }
+    ]
+   },
+   {
+    "id": "hw-016",
+    "name": "西南五省特大干旱",
+    "date": "2010-03-22",
+    "province": "云南",
+    "query": "",
+    "aliases": [
+     "hw-016"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-017",
+    "name": "河南特大夏旱（平顶山供水告急）",
+    "date": "2014-07-15",
+    "province": "河南",
+    "query": "",
+    "aliases": [
+     "hw-017"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-018",
+    "name": "长江流域罕见夏伏旱",
+    "date": "2022-08-15",
+    "province": "重庆",
+    "query": "",
+    "aliases": [
+     "hw-018"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-019",
+    "name": "云南冬春干旱",
+    "date": "2023-04-15",
+    "province": "云南",
+    "query": "",
+    "aliases": [
+     "hw-019"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-020",
+    "name": "'世纪寒潮'（广州罕见降雪）",
+    "date": "2016-01-23",
+    "province": "广东",
+    "query": "",
+    "aliases": [
+     "hw-020"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-021",
+    "name": "全国强寒潮（北京-19.6℃创1966年来最低）",
+    "date": "2021-01-06",
+    "province": "北京",
+    "query": "",
+    "aliases": [
+     "hw-021"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-022",
+    "name": "东北特大暴雪（通辽特大暴雪）",
+    "date": "2021-11-07",
+    "province": "内蒙古",
+    "query": "",
+    "aliases": [
+     "hw-022"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-023",
+    "name": "华北黄淮寒潮暴雪",
+    "date": "2023-12-13",
+    "province": "河北",
+    "query": "",
+    "aliases": [
+     "hw-023"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-024",
+    "name": "盐城阜宁EF4级龙卷风",
+    "date": "2016-06-23",
+    "province": "江苏",
+    "query": "",
+    "aliases": [
+     "hw-024"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-025",
+    "name": "江南江淮持续高温热浪（上海40.8℃）",
+    "date": "2013-08-01",
+    "province": "上海",
+    "query": "",
+    "aliases": [
+     "hw-025"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-026",
+    "name": "全国性强霜冻害（苹果主产区冻害）",
+    "date": "2018-04-07",
+    "province": "陕西",
+    "query": "",
+    "aliases": [
+     "hw-026"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-027",
+    "name": "近十年最强沙尘暴（蒙古气旋）",
+    "date": "2021-03-15",
+    "province": "内蒙古",
+    "query": "",
+    "aliases": [
+     "hw-027"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-028",
+    "name": "江苏南通极端大风冰雹",
+    "date": "2021-04-30",
+    "province": "江苏",
+    "query": "",
+    "aliases": [
+     "hw-028"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-029",
+    "name": "苏州吴江盛泽龙卷风",
+    "date": "2021-05-14",
+    "province": "江苏",
+    "query": "",
+    "aliases": [
+     "hw-029"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-030",
+    "name": "川渝极端高温热浪（重庆44℃）",
+    "date": "2022-08-10",
+    "province": "重庆",
+    "query": "",
+    "aliases": [
+     "hw-030"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-031",
+    "name": "玉树7.1级地震",
+    "date": "2010-04-14",
+    "province": "青海",
+    "query": "",
+    "aliases": [
+     "hw-031"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-032",
+    "name": "盈江5.8级地震",
+    "date": "2011-03-10",
+    "province": "云南",
+    "query": "",
+    "aliases": [
+     "hw-032"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-033",
+    "name": "芦山7.0级地震",
+    "date": "2013-04-20",
+    "province": "四川",
+    "query": "",
+    "aliases": [
+     "hw-033"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-034",
+    "name": "岷县漳县6.6级地震",
+    "date": "2013-07-22",
+    "province": "甘肃",
+    "query": "",
+    "aliases": [
+     "hw-034"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-035",
+    "name": "鲁甸6.5级地震",
+    "date": "2014-08-03",
+    "province": "云南",
+    "query": "",
+    "aliases": [
+     "hw-035"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-036",
+    "name": "景谷6.6级地震",
+    "date": "2014-10-07",
+    "province": "云南",
+    "query": "",
+    "aliases": [
+     "hw-036"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-037",
+    "name": "九寨沟7.0级地震",
+    "date": "2017-08-08",
+    "province": "四川",
+    "query": "九寨沟 地震",
+    "aliases": [
+     "hw-037"
+    ],
+    "book": "",
+    "rows": [
+     {
+      "date": "2017-08-08",
+      "kind": "官方通报",
+      "publisher": "湖南省地震局",
+      "title": "九寨沟地震后中国地震局启动应急响应",
+      "url": "https://www.hundzj.gov.cn/c101284/c101285/c101289/201708/t20170808_51000d42-6c3e-4979-a873-a1a350ae4e08.html",
+      "note": "",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     }
+    ]
+   },
+   {
+    "id": "hw-038",
+    "name": "长宁6.0级地震",
+    "date": "2019-06-17",
+    "province": "四川",
+    "query": "",
+    "aliases": [
+     "hw-038"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-039",
+    "name": "漾濞6.4级地震",
+    "date": "2021-05-21",
+    "province": "云南",
+    "query": "",
+    "aliases": [
+     "hw-039"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-040",
+    "name": "玛多7.4级地震",
+    "date": "2021-05-22",
+    "province": "青海",
+    "query": "",
+    "aliases": [
+     "hw-040"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-041",
+    "name": "门源6.9级地震",
+    "date": "2022-01-08",
+    "province": "青海",
+    "query": "",
+    "aliases": [
+     "hw-041"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-042",
+    "name": "泸定6.8级地震",
+    "date": "2022-09-05",
+    "province": "四川",
+    "query": "泸定 地震",
+    "aliases": [
+     "hw-042"
+    ],
+    "book": "luding-2022",
+    "rows": [
+     {
+      "date": "2022-09-11",
+      "kind": "专题出处",
+      "publisher": "应急管理部",
+      "title": "应急管理部发布四川泸定6.8级地震烈度图",
+      "url": "https://www.mem.gov.cn/xw/yjglbgzdt/202209/t20220911_422190.shtml",
+      "note": "12时52分，四川甘孜州泸定县发生6.8级地震。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2022-09-14",
+      "kind": "专题出处",
+      "publisher": "四川省应急管理厅（应急管理部发布）",
+      "title": "四川泸定6.8级地震灾害损失评估工作有序推进",
+      "url": "https://www.mem.gov.cn/xw/gdyj/202209/t20220914_422322.shtml",
+      "note": "四川两个灾情核查工作组开始分赴泸定、石棉、汉源、九龙等县的受灾乡镇，核实房屋及设施损毁情况。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2022-10-08",
+      "kind": "专题出处",
+      "publisher": "中国地质科学院地质力学研究所",
+      "title": "地质力学所活动构造党支部支援9•5泸定地震震后灾情调查",
+      "url": "https://www.igm.cgs.gov.cn/dwdt_2908/202210/t20221008_713023.html",
+      "note": "地质力学研究所公布得妥、磨西、燕子沟等地的野外调查情况，记录断裂活动和地震诱发的滑坡。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     }
+    ]
+   },
+   {
+    "id": "hw-043",
+    "name": "积石山6.2级地震",
+    "date": "2023-12-18",
+    "province": "甘肃",
+    "query": "积石山 地震",
+    "aliases": [
+     "积石山地震",
+     "甘肃积石山地震",
+     "hw-043"
+    ],
+    "book": "jishishan-2023",
+    "rows": [
+     {
+      "date": "2023-12-22",
+      "kind": "专题出处",
+      "publisher": "应急管理部",
+      "title": "应急管理部发布甘肃积石山6.2级地震烈度图",
+      "url": "https://www.mem.gov.cn/xw/yjglbgzdt/202312/t20231222_472849.shtml",
+      "note": "23时59分，甘肃临夏州积石山县发生6.2级地震。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2023-12-22",
+      "kind": "专题出处",
+      "publisher": "青海省应急管理厅（应急管理部发布）",
+      "title": "青海省应急管理厅全力做好“12·18”甘肃积石山6.2级地震该省抗震救灾工作",
+      "url": "https://www.mem.gov.cn/xw/gdyj/202312/t20231222_472757.shtml",
+      "note": "青海省2时10分启动省级地震灾害Ⅳ级应急响应，4时20分启动省级Ⅲ级救灾应急响应。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2023-12-25",
+      "kind": "专题出处",
+      "publisher": "中国地震局工程力学研究所",
+      "title": "中川乡震害诱因确定——我所科考队调查积石山地震大规模液化流滑现象",
+      "url": "https://iem.cn/index/zxgl/info?id=2965",
+      "note": "中国地震局工程力学研究所调查组在中川乡流滑区上游识别出两片液化区域，向科考指挥部报告研判结果。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     }
+    ]
+   },
+   {
+    "id": "hw-044",
+    "name": "乌什7.1级地震",
+    "date": "2024-01-23",
+    "province": "新疆",
+    "query": "",
+    "aliases": [
+     "hw-044"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-045",
+    "name": "舟曲特大山洪泥石流",
+    "date": "2010-08-08",
+    "province": "甘肃",
+    "query": "舟曲 泥石流",
+    "aliases": [
+     "舟曲山洪",
+     "舟曲泥石流",
+     "hw-045",
+     "甘肃舟曲特大山洪泥石流灾害",
+     "hw-068"
+    ],
+    "book": "zhouqu-2010",
+    "rows": [
+     {
+      "date": "2010-08-08",
+      "kind": "专题出处",
+      "publisher": "中国科学院重大科技基础设施共享服务平台",
+      "title": "对地观测中心开展舟曲县泥石流灾害遥感监测（100808）",
+      "url": "https://lssf.cas.cn/sszs/gykj/zgygwx/kycg/201008/t20100811_5054130.html",
+      "note": "夜间至次日凌晨，甘肃舟曲出现强降雨，县城北侧的罗家峪和三眼峪发生泥石流。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2010-08-09",
+      "kind": "专题出处",
+      "publisher": "环境保护部",
+      "title": "环境保护部全力以赴支持舟曲救灾工作",
+      "url": "https://www.mee.gov.cn/gkml/sthjbgw/qt/201008/t20100809_193064.htm",
+      "note": "环境保护部通报联合工作组已在灾区排查环境隐患并监测水质。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2010-08-31",
+      "kind": "专题出处",
+      "publisher": "人民日报（石家庄市水利局转载）",
+      "title": "奋战23个昼夜　清淤180万立方 舟曲县城全面退水（热点解读）",
+      "url": "https://slj.sjz.gov.cn/columns/e7855e55-3c52-42bb-b71b-97f9d96a1cbf/201008/31/d83d8dd3-5229-4c05-98d7-8b21b9888252.html",
+      "note": "据后续疏浚报道，至20时堰塞湖突然溃决的险情已基本排除。河道疏浚仍在继续。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     }
+    ]
+   },
+   {
+    "id": "hw-046",
+    "name": "深圳光明新区'12·20'渣土受纳场滑坡",
+    "date": "2015-12-20",
+    "province": "广东",
+    "query": "深圳 光明 滑坡",
+    "aliases": [
+     "hw-046"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-047",
+    "name": "茂县新磨村高位山体滑坡",
+    "date": "2017-06-24",
+    "province": "四川",
+    "query": "",
+    "aliases": [
+     "hw-047"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-048",
+    "name": "纳雍普洒村山体崩塌",
+    "date": "2017-08-28",
+    "province": "贵州",
+    "query": "",
+    "aliases": [
+     "hw-048"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-049",
+    "name": "乡宁枣岭乡山体滑坡",
+    "date": "2019-03-15",
+    "province": "山西",
+    "query": "",
+    "aliases": [
+     "hw-049"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-050",
+    "name": "水城鸡场镇特大山体滑坡",
+    "date": "2019-07-23",
+    "province": "贵州",
+    "query": "",
+    "aliases": [
+     "hw-050"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-051",
+    "name": "恩施沙子坝滑坡及清江堰塞湖",
+    "date": "2020-07-21",
+    "province": "湖北",
+    "query": "",
+    "aliases": [
+     "hw-051"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-052",
+    "name": "镇雄凉水村山体滑坡",
+    "date": "2024-01-22",
+    "province": "云南",
+    "query": "",
+    "aliases": [
+     "hw-052"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-053",
+    "name": "渤海及黄海北部严重海冰",
+    "date": "2010-01-15",
+    "province": "辽宁",
+    "query": "",
+    "aliases": [
+     "hw-053"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-054",
+    "name": "福建沿海赤潮",
+    "date": "2012-05-30",
+    "province": "福建",
+    "query": "",
+    "aliases": [
+     "hw-054"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-055",
+    "name": "台风'菲特'风暴潮（余姚洪涝）",
+    "date": "2013-10-07",
+    "province": "浙江",
+    "query": "",
+    "aliases": [
+     "hw-055"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-056",
+    "name": "超强台风'威马逊'风暴潮",
+    "date": "2014-07-18",
+    "province": "海南",
+    "query": "",
+    "aliases": [
+     "hw-056"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-057",
+    "name": "黄河杭锦旗奎素段凌汛决口",
+    "date": "2009-03-20",
+    "province": "内蒙古",
+    "query": "",
+    "aliases": [
+     "hw-057"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-058",
+    "name": "山西洪洞曲亭水库溃坝险情致下游受淹",
+    "date": "2013-02-15",
+    "province": "山西",
+    "query": "",
+    "aliases": [
+     "hw-058"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-063",
+    "name": "黑龙江上游漠河段凌汛冰坝",
+    "date": "2021-04-25",
+    "province": "黑龙江",
+    "query": "",
+    "aliases": [
+     "hw-063"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-064",
+    "name": "新疆哈密射月沟水库溃坝",
+    "date": "2018-07-31",
+    "province": "新疆",
+    "query": "",
+    "aliases": [
+     "hw-064"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-065",
+    "name": "内蒙古莫力达瓦旗永安、新发水库垮坝",
+    "date": "2021-07-18",
+    "province": "内蒙古",
+    "query": "",
+    "aliases": [
+     "hw-065"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-066",
+    "name": "广西南宁横州六蓝水库'7·6'溃坝",
+    "date": "2026-07-06",
+    "province": "广西",
+    "query": "",
+    "aliases": [
+     "hw-066"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-067",
+    "name": "北京门头沟'23·7'特大山洪",
+    "date": "2023-07-31",
+    "province": "北京",
+    "query": "门头沟 山洪",
+    "aliases": [
+     "hw-067"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-059",
+    "name": "草地贪夜蛾首次入侵为害",
+    "date": "2019-01-11",
+    "province": "云南",
+    "query": "",
+    "aliases": [
+     "hw-059"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-060",
+    "name": "黄淮麦区小麦条锈病偏重流行",
+    "date": "2020-04-10",
+    "province": "河南",
+    "query": "",
+    "aliases": [
+     "hw-060"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-061",
+    "name": "云南黄脊竹蝗入侵（中老边境）",
+    "date": "2020-07-06",
+    "province": "云南",
+    "query": "",
+    "aliases": [
+     "hw-061"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-062",
+    "name": "红火蚁扩散蔓延（12省435县）",
+    "date": "2021-03-30",
+    "province": "广东",
+    "query": "",
+    "aliases": [
+     "hw-062"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-070",
+    "name": "武汉局部地区加拿大一枝黄花暴发",
+    "date": "2021-11-01",
+    "province": "湖北",
+    "query": "",
+    "aliases": [
+     "hw-070"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "hw-071",
+    "name": "沙漠蝗入侵风险预警与边境防控",
+    "date": "2020-03-02",
+    "province": "云南",
+    "query": "",
+    "aliases": [
+     "hw-071"
+    ],
+    "book": "",
+    "rows": []
+   },
+   {
+    "id": "changsha",
+    "name": "湖南长沙居民自建房倒塌",
+    "date": "2022-04-29",
+    "province": "",
+    "query": "长沙 自建房 倒塌",
+    "aliases": [
+     "长沙429",
+     "长沙楼房倒塌",
+     "长沙房屋倒塌",
+     "望城自建房",
+     "湖南长沙自建房",
+     "长沙坍塌"
+    ],
+    "rows": [
+     {
+      "date": "2022-04-29",
+      "kind": "图集",
+      "publisher": "中国新闻网",
+      "title": "长沙自建房倒塌当夜的搜救现场",
+      "url": "https://www.chinanews.com.cn/tp/hd2011/2022/04-29/1028680.shtml",
+      "note": "从事发当晚的图注核对搜救位置，当时的营救进度只能代表拍摄时点。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2022-04-30",
+      "kind": "官方通报",
+      "publisher": "应急管理部",
+      "title": "长沙居民自建房倒塌后的救援和隐患排查",
+      "url": "https://www.mem.gov.cn/xw/yjyw/202204/t20220430_412826.shtml",
+      "note": "这份早期材料记录现场处置和排查安排，事故认定见后续调查。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2022-05-02",
+      "kind": "报道",
+      "publisher": "央视网",
+      "title": "长沙居民自建房倒塌事故核心现场救援直击",
+      "url": "https://news.cctv.com/2022/05/02/ARTIgao3iyuW9yKI38OncE2D220502.shtml",
+      "note": "从报道中的时间顺序追踪搜寻、定位与营救过程。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2022-05-06",
+      "kind": "视频",
+      "publisher": "央视网",
+      "title": "国务院成立长沙自建房倒塌事故调查组",
+      "url": "https://tv.cctv.com/2022/05/06/VIDET2yt9mENMiX8Wv5qGjaw220506.shtml",
+      "note": "",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2023-05-21",
+      "kind": "官方通报",
+      "publisher": "应急管理部",
+      "title": "长沙“4·29”自建房倒塌事故调查报告公布",
+      "url": "https://www.mem.gov.cn/xw/bndt/202305/t20230521_451393.shtml",
+      "note": "对读当时的现场报道、次年公布的调查报告和之后发布的整改评估。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     }
+    ],
+    "book": ""
+   },
+   {
+    "id": "xinyu",
+    "name": "江西新余佳乐苑临街店铺火灾",
+    "date": "2024-01-24",
+    "province": "",
+    "query": "新余 火灾",
+    "aliases": [
+     "新余124",
+     "佳乐苑火灾",
+     "江西新余火灾",
+     "新余店铺火灾"
+    ],
+    "rows": [
+     {
+      "date": "2024-01-24",
+      "kind": "报道",
+      "publisher": "中国新闻网",
+      "title": "新余火灾现场救援工作结束",
+      "url": "https://www.chinanews.com.cn/sh/2024/01-24/10152303.shtml",
+      "note": "",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2024-01-25",
+      "kind": "图集",
+      "publisher": "中国新闻网",
+      "title": "新余店铺火灾后的救援现场",
+      "url": "https://www.chinanews.com.cn/tp/hd2011/2024/01-25/1095111.shtml",
+      "note": "拍摄时间、现场位置以每张照片的图注为准。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2024-09-21",
+      "kind": "官方通报",
+      "publisher": "应急管理部",
+      "title": "佳乐苑火灾事故调查报告公布",
+      "url": "https://www.mem.gov.cn/xw/bndt/202409/t20240921_501982.shtml",
+      "note": "核查原因时，区分事发初期的通报和调查组最终认定。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     }
+    ],
+    "book": ""
+   },
+   {
+    "id": "meida",
+    "name": "广东梅大高速茶阳路段塌方灾害",
+    "date": "2024-05-01",
+    "province": "",
+    "query": "梅大高速 塌方",
+    "aliases": [
+     "广东梅州高速塌方",
+     "梅大高速51",
+     "茶阳路段塌方",
+     "梅大高速坍塌"
+    ],
+    "rows": [
+     {
+      "date": "2024-05-01",
+      "kind": "报道",
+      "publisher": "新华网",
+      "title": "梅大高速大埔往福建方向发生路面坍塌",
+      "url": "https://www.news.cn/local/20240501/e4dfad8f30b04081ba8ed954052cc604/c.html",
+      "note": "事发当天的报道给出路段和行车方向，救援与统计仍在进行。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2024-05-02",
+      "kind": "图集",
+      "publisher": "中国新闻网",
+      "title": "航拍广东梅大高速塌方救援现场",
+      "url": "https://www.chinanews.com.cn/tp/hd2011/2024/05-02/1105884.shtml",
+      "note": "结合路面、边坡和作业区域辨认受影响路段。照片本身不能确定塌方原因。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2025-01-22",
+      "kind": "报道",
+      "publisher": "中国新闻网",
+      "title": "梅大高速茶阳路段塌方灾害调查评估报告公布",
+      "url": "https://www.chinanews.com.cn/sh/2025/01-22/10358078.shtml",
+      "note": "",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2025-01-22",
+      "kind": "调查报告",
+      "publisher": "广东省政府调查评估组",
+      "title": "梅大高速茶阳路段“5·1”塌方灾害调查评估报告",
+      "url": "https://www.gd.gov.cn/attachment/0/571/571268/4659608.pdf",
+      "note": "日期按报告公布消息标注。打开广东省政府发布的 PDF 查阅调查评估组结论。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     }
+    ],
+    "book": ""
+   },
+   {
+    "id": "wenchuan",
+    "name": "四川汶川 5·12 地震",
+    "date": "2008-05-12",
+    "province": "",
+    "query": "汶川地震",
+    "aliases": [
+     "汶川大地震",
+     "汶川512",
+     "512大地震",
+     "四川汶川地震",
+     "512地震",
+     "映秀地震"
+    ],
+    "rows": [
+     {
+      "date": "2011-05-28",
+      "kind": "官方通报",
+      "publisher": "中国驻圭亚那大使馆",
+      "title": "汶川地震灾后三周年恢复重建成果",
+      "url": "https://gy.china-embassy.gov.cn/xwfw/201105/t20110528_4332516.htm",
+      "note": "",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2025-07-19",
+      "kind": "图集",
+      "publisher": "新华社",
+      "title": "回看汶川地震后的首批新闻照片",
+      "url": "https://www.news.cn/politics/20250719/dbdf0bbe7e024d9d8167862a44e9eefe/c.html",
+      "note": "这篇回顾报道包含 2008 年拍摄的照片。页面日期是回顾报道的发布时间。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     }
+    ],
+    "book": ""
+   },
+   {
+    "id": "changfeng",
+    "name": "北京丰台长峰医院火灾",
+    "date": "2023-04-18",
+    "province": "",
+    "query": "长峰医院 火灾",
+    "aliases": [
+     "北京长峰医院",
+     "北京418火灾",
+     "长峰医院418"
+    ],
+    "rows": [],
+    "book": ""
+   },
+   {
+    "id": "huining",
+    "name": "甘肃会宁 5.8 级地震",
+    "date": "2026-12-14",
+    "province": "",
+    "query": "会宁 地震",
+    "aliases": [
+     "白银会宁地震",
+     "会宁地震",
+     "甘肃会宁地震",
+     "会宁1214地震"
+    ],
+    "rows": [
+     {
+      "date": "2026-12-16 01:39",
+      "kind": "视频",
+      "publisher": "央视网",
+      "title": "从伤员救治到安置点保障",
+      "url": "https://news.cctv.com/2026/12/16/ARTIWtxkBP96ZxK0Og8xrLVx261215.shtml",
+      "note": "这段报道回顾 14 日夜间至 15 日的医疗救治、人员安置和设施修复。16 日凌晨是报道发布时间，所述进展发生在此前。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2026-12-15 22:18",
+      "kind": "图集",
+      "publisher": "中新网甘肃",
+      "title": "从空中看柳家岔村安置点",
+      "url": "https://www.gs.chinanews.com.cn/news/2026/12-15/398898.shtml",
+      "note": "中新社记者李亚龙 15 日拍摄的航拍照片记录了会宁县老君坡镇柳家岔村的帐篷布置。图注中的物资调拨量涉及多个地区，无法从照片中直接计数。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2026-12-15 21:15",
+      "kind": "官方通报",
+      "publisher": "应急管理部",
+      "title": "四支救援队伍的安置进展",
+      "url": "https://www.mem.gov.cn/xw/yjglbgzdt/202612/t20261215_742858.shtml",
+      "note": "截至 15 日 8 时，通报涉及的四支安全生产应急救援队伍搭建了 26 顶帐篷，设置了 116 张床铺，并协助清障、供电和供暖。统计范围限于这四支队伍。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2026-12-15 20:19",
+      "kind": "报道",
+      "publisher": "央视网",
+      "title": "震中三个乡镇的村道通行进展",
+      "url": "https://news.cctv.com/2026/12/15/ARTI1AUAzs1aqKrOrZY7JRNw261215.shtml",
+      "note": "据 15 日 14 时的情况，震区中心三个乡镇的村道及村组道路已经畅通，部分背阴路段当时仍有结冰。通行情况需查当地最新发布。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2026-12-15 19:24",
+      "kind": "视频",
+      "publisher": "新华社",
+      "title": "谢家岔村开始搭建活动板房",
+      "url": "https://www.news.cn/politics/20261215/92105aac9b504a4e80b6c64462ee9af8/c.html",
+      "note": "15 日下午，会宁县老君坡镇谢家岔村安置点已搭起 4 间活动板房。报道中的 100 间是该安置点预计搭建的总量。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2026-12-15 19:24",
+      "kind": "视频",
+      "publisher": "新华社",
+      "title": "物资运到柳家岔村，开始发放",
+      "url": "https://www.news.cn/20261215/6b45502de493409d94b38282e76b531d/c.html",
+      "note": "雨雪让进村道路变得湿滑，部分救援队伍一度受阻。15 日，记者在会宁县柳家岔村看到物资陆续抵达，救援人员开始分发。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2026-12-15 11:49",
+      "kind": "官方通报",
+      "publisher": "甘肃省地震局",
+      "title": "会宁主震后记录到 143 次余震",
+      "url": "https://www.gsdzj.gov.cn/info/1026/30731.htm",
+      "note": "统计截至 15 日 11 时。其间最大的一次为 14 日 8 时 11 分发生在宁夏西吉县的 3.0 级地震。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2026-12-15 11:08",
+      "kind": "图集",
+      "publisher": "新华社",
+      "title": "风雪中的震后第一夜",
+      "url": "https://www.news.cn/politics/20261215/2212cf89a2fe44ca956d9df29a98130b/c.html",
+      "note": "14 日的镜头记录了甘肃会宁柳家岔村安置点的通信保障，以及宁夏西吉红庄村的电力抢修。两个现场分属不同县。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2026-12-15 09:52",
+      "kind": "图集",
+      "publisher": "新华社",
+      "title": "柳家岔村安置点的夜晚",
+      "url": "https://www.news.cn/20261215/0d7586117ec5490fbe2431fe3774db4c/c.html",
+      "note": "从帐篷里的取暖设备到餐食供应，记者记录了会宁县老君坡镇一个安置点的首夜。图文中也能看到救援人员和通信保障车辆抵达的经过。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2026-12-14 23:59",
+      "kind": "报道",
+      "publisher": "新华社",
+      "title": "安置点的帐篷如何接电",
+      "url": "https://www.news.cn/local/20261214/7d5ec8b65cf04ec3b33036cf659e96cf/c.html",
+      "note": "据国网甘肃省电力公司，会宁震区在 14 日 22 时 15 分前恢复供电。报道具体记录了柳家岔村集中安置点 35 顶帐篷的接电工作。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2026-12-14 17:00",
+      "kind": "官方通报",
+      "publisher": "应急管理部",
+      "title": "首批中央救灾物资抵达会宁",
+      "url": "https://www.mem.gov.cn/xw/yjglbgzdt/202612/t20261214_742638.shtml",
+      "note": "当日 16 时，首批中央救灾物资抵达灾区。到达、发放和实际使用是三个不同的时间点。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     },
+     {
+      "date": "2026-12-14 09:13",
+      "kind": "报道",
+      "publisher": "新华社",
+      "title": "中国地震台网正式测定",
+      "url": "https://www.news.cn/politics/20261214/4a6b51a8da554b37ae96e644cf9299b7/c.html",
+      "note": "北京时间 14 日 5 时 13 分，甘肃省白银市会宁县发生 5.8 级地震，震源深度 10 千米。",
+      "basis": "发布时间",
+      "origin": "站内资料"
+     }
+    ],
+    "book": ""
+   }
+  ],
+  "app": "https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/",
+  "reports": [
+   {
+    "date": "2026-06-18",
+    "kind": "评估报告",
+    "publisher": "应急管理部",
+    "title": "北京密云太师屯镇养老照料中心“7·28”暴雨洪水特别重大灾害调查评估报告",
+    "url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202606/t20260618_608227.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2026-05-22",
+    "kind": "评估报告",
+    "publisher": "应急管理部",
+    "title": "陕西商洛“7·19”高速公路桥梁垮塌灾害整改和防范措施落实情况评估报告",
+    "url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202605/t20260522_604598.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2025-10-17",
+    "kind": "评估报告",
+    "publisher": "应急管理部",
+    "title": "江西新余佳乐苑临街店铺“1·24”特别重大火灾事故整改和防范措施落实情况评估报告",
+    "url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202510/t20251017_561803.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2025-03-27",
+    "kind": "评估报告",
+    "publisher": "应急管理部",
+    "title": "陕西商洛“7·19”高速公路桥梁垮塌灾害调查评估报告",
+    "url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202503/t20250327_531682.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2025-02-14",
+    "kind": "评估报告",
+    "publisher": "应急管理部",
+    "title": "宁夏银川富洋烧烤店“6·21”特别重大燃气爆炸事故整改和防范措施落实情况评估报告",
+    "url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202502/t20250214_513847.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2025-01-17",
+    "kind": "评估报告",
+    "publisher": "应急管理部",
+    "title": "北京丰台长峰医院“4·18”重大火灾事故整改和防范措施落实情况评估报告",
+    "url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202501/t20250117_513832.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2024-11-22",
+    "kind": "评估报告",
+    "publisher": "应急管理部",
+    "title": "内蒙古阿拉善新井煤业有限公司露天煤矿“2·22”特别重大坍塌事故整改和防范措施落实情况评估报告",
+    "url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202411/t20241122_512786.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2024-11-22",
+    "kind": "评估报告",
+    "publisher": "应急管理部",
+    "title": "河南安阳市凯信达商贸有限公司“11·21”特别重大火灾事故整改和防范措施落实情况评估报告",
+    "url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202411/t20241122_512785.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2024-09-21",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "江西新余佳乐苑临街店铺“1·24”特别重大火灾事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202409/t20240921_501979.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2024-06-21",
+    "kind": "评估报告",
+    "publisher": "应急管理部",
+    "title": "湖南长沙“4·29”特别重大居民自建房倒塌事故整改和防范措施落实情况评估报告",
+    "url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202406/t20240621_492432.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2024-01-27",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "宁夏银川富洋烧烤店“6•21”特别重大燃气爆炸事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202401/t20240127_476487.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2023-10-25",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "北京丰台长峰医院“4·18”重大火灾事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202310/t20231025_466731.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2023-08-29",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "内蒙古阿拉善新井煤业有限公司露天煤矿“2·22”特别重大坍塌事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202308/t20230829_460802.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2023-08-29",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "河南安阳市凯信达商贸有限公司“11·21” 特别重大火灾事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202308/t20230829_460801.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2023-05-21",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "湖南长沙“4·29”特别重大居民自建房倒塌事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2023dcbg_5532/202305/t20230521_451391.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2022-01-21",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "河南郑州“7·20”特大暴雨灾害调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/202201/P020220121639049697767.pdf",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2020-09-11",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "长深高速江苏无锡“9·28”特别重大道路交通事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2020/202009/t20200911_365513.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2020-07-14",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "福建省泉州市欣佳酒店“3·7”坍塌事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2020/202007/t20200714_357595.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2019-11-15",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "江苏响水天嘉宜化工有限公司“3·21”特别重大爆炸事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2019tbzdsgcc/201911/t20191115_340720.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2018-01-31",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "陕西安康京昆高速“8 •10 ”特别重大道路交通事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2018/201801/P020190415522216470646.pdf",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2017-09-15",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "江西丰城发电厂“11·24”冷却塔施工平台坍塌特别重大事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2017/201709/P020190415546100001991.pdf",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2017-09-08",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "重庆市永川区金山沟煤业有限责任公司“10·31”特别重大瓦斯爆炸事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2017/201709/P020230616561664066750.pdf",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2017-01-17",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "湖南郴州宜凤高速“6·26”特别重大道路交通事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2017/201701/P020220519368961986403.pdf",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2017-09-08",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "内蒙古自治区赤峰宝马矿业有限责任公司“12·3”特别重大瓦斯爆炸事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2017/201709/P020190415541917344053.pdf",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2017-01-17",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "广东深圳光明新区渣土受纳场\"12·20\"特别重大滑坡事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2016/201607/P020190415543303044296.pdf",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2017-01-13",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "天津港“8·12”瑞海公司危险品仓库特别重大火灾爆炸事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2016/201602/P020190415543917598002.pdf",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2015-12-04",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "河南平顶山“5·25”特别重大火灾事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2015/201510/t20151014_245219.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2015-09-10",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "陕西咸阳“5·15”特别重大道路交通事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2015/201508/t20150825_245218.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2018-01-26",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "江苏省苏州昆山市中荣金属制品有限公司 “8•2”特别重大爆炸事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2014/201412/t20141230_245223.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2014-12-30",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "国务院事故调查组公布“7·19”、“8·9”事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2014/201411/t20141130_245222.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2014-12-30",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "晋济高速公路山西晋城段岩后隧道\"3·1\"特别重大道路交通危化品燃爆事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2014/201406/t20140610_245221.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2018-01-26",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "吉林省吉煤集团通化矿业集团公司八宝煤业公司 “3·29”特别重大瓦斯爆炸事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2013/201307/t20130711_245229.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2018-01-26",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "山东省青岛市“11•22”中石化东黄输油管道 泄漏爆炸特别重大事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2013/201401/t20140110_245228.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2014-12-30",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "山东保利民爆济南科技有限公司“5·20”特别重大爆炸事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2013/201309/t20130909_245227.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2014-12-30",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "包茂高速陕西延安“8·26”特别重大道路交通事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2013/201304/t20130412_245225.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2018-01-26",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "四川省攀枝花市西区正金工贸有限责任公司 肖家湾煤矿“8•29”特别重大瓦斯爆炸事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2013/201303/t20130326_245224.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2018-01-26",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "云南省曲靖市师宗县私庄煤矿“11•10” 特别重大煤与瓦斯突出事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2012/201208/t20120828_245234.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2018-01-26",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "滨保高速天津“10·7” 特别重大道路交通事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2012/201207/t20120712_245233.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2014-12-30",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "河南航空有限公司黑龙江伊春“8·24”特别重大飞机坠毁事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2012/201206/t20120629_245232.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2018-01-26",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "京珠高速河南信阳“7·22”特别重大 卧铺客车燃烧事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2012/201206/t20120627_245231.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   },
+   {
+    "date": "2014-12-30",
+    "kind": "调查报告",
+    "publisher": "应急管理部",
+    "title": "“7·23”甬温线特别重大铁路交通事故调查报告",
+    "url": "https://www.mem.gov.cn/gk/sgcc/tbzdsgdcbg/2011/201112/t20111228_245242.shtml",
+    "note": "",
+    "basis": "目录日期",
+    "origin": "目录存档"
+   }
+  ]
+ },
  "cover": "art/rain.webp",
  "plates": "art/plates.webp",
  "view": "home",
@@ -1878,14 +3786,18 @@ stroke="#e8c795" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"
   "https://www.news.cn/local/20261214/7d5ec8b65cf04ec3b33036cf659e96cf/c.html": "供电 新华社 据国网甘肃省电力公司，会宁震区在 14 日 22 时 15 分前恢复供电。报道具体记录了柳家岔村集中安置点 35 顶帐篷的接电工作。",
   "https://www.mem.gov.cn/xw/yjglbgzdt/202612/t20261214_742638.shtml": "救援 应急管理部 当日 16 时，首批中央救灾物资抵达灾区。到达、发放和实际使用是三个不同的时间点。",
   "https://www.news.cn/politics/20261214/4a6b51a8da554b37ae96e644cf9299b7/c.html": "震情 新华社 北京时间 14 日 5 时 13 分，甘肃省白银市会宁县发生 5.8 级地震，震源深度 10 千米。"
- }
+ },
+ "topicCss": "/* The case file is also printable outside Streamlit. */\n.topic {\n  --paper:#fff;--ink:#10373b;--text:#334e4e;--soft:#536b69;--line:#d2ddd8;--fog:#eaf0eb;\n  --active:#0e625c;--accent:#a34729;--tint:#f3e6d9;\n  --serif:\"Songti SC\",\"Noto Serif CJK SC\",\"Source Han Serif SC\",\"SimSun\",serif;\n  --sans:\"Segoe UI\",\"PingFang SC\",\"Microsoft YaHei\",\"Noto Sans CJK SC\",sans-serif;\n  color:var(--ink);font:15px/1.65 var(--sans);font-variant-numeric:tabular-nums;\n  box-sizing:border-box;scroll-margin-top:56px;min-width:0;\n}\n.topic.tp-dark {\n  --paper:#193338;--ink:#f3f3e9;--text:#d6e4df;--soft:#b4cbc4;--line:#3a5458;--fog:#243f42;\n  --active:#8fd8c8;--accent:#ffc088;--tint:#473831;color-scheme:dark;\n}\n.topic *{box-sizing:border-box;min-width:0}\n.topic [hidden]{display:none!important}\n.topic :is(h2,h3,h4,p){padding:0;margin:0;color:inherit}\n.topic :is(h2,h3,h4){font:700 28px/1.45 var(--serif)}\n.topic h3{font-size:22px}\n.topic h4{font-size:19px}\n.topic a{color:var(--active);text-decoration:none;text-underline-offset:4px;overflow-wrap:anywhere}\n.topic a span{font:15px var(--sans);color:var(--active)}\n.topic a:hover{text-decoration:underline}\n.topic button,.topic input,.topic textarea,.topic select{\n  font:14px/1.55 var(--sans);padding:8px 14px;background:var(--paper);border:1px solid var(--line);\n  border-radius:5px;color:var(--ink);min-height:39px\n}\n.topic button{cursor:pointer;white-space:nowrap;color:var(--active);transition:background .12s}\n.topic button:hover{background:var(--fog);border-color:var(--active)}\n.topic button:disabled{cursor:default;opacity:.5}\n.topic button.tp-accent{color:#fff;background:#105f59;border-color:#105f59;padding-inline:20px;font-weight:600}\n.topic button.tp-accent:hover{background:#084541}\n.topic.tp-dark button.tp-accent{background:#f3ca91;border-color:#f3ca91;color:#173537}\n.topic input::placeholder,.topic textarea::placeholder{color:var(--soft);opacity:.98}\n.topic :is(button,input,select,textarea,a,summary):focus-visible{outline:3px solid #d69139;outline-offset:3px}\n.topic .tp-search,.topic .tp-tools,.topic .tp-tabs,.topic .tp-check,.topic .tp-field,.topic .tp-rule,\n.topic .tp-controls,.topic .tp-examples,.topic .tp-stats,.topic .tp-external,.topic .tp-notice{\n  display:flex;align-items:center;gap:13px\n}\n.topic .tp-search{margin:3px 0 6px;gap:19px}\n.topic .tp-field{flex:1;border:1px solid var(--line);border-radius:6px;padding:0 15px;gap:12px;background:var(--paper)}\n.topic .tp-field:focus-within{border-color:var(--active);box-shadow:0 0 0 2px var(--fog)}\n.topic .tp-field svg{flex:none;width:21px;height:21px;color:var(--active)}\n.topic .tp-field input{background:none;flex:1;outline:0;border:0;padding:0;font-size:16px;height:45px}\n.topic .tp-check{gap:7px;color:var(--text);font-size:14px;cursor:pointer;white-space:nowrap}\n.topic input[type=checkbox]{width:17px;height:17px;min-height:0;accent-color:var(--active)}\n.topic .tp-search button{height:47px;font-size:16px;padding-inline:25px}\n.topic .tp-caption,.topic .tp-info,.topic .tp-controls span,.topic footer,.topic .tp-rule span{font:13px/1.75 var(--sans);color:var(--soft)}\n.topic .tp-caption{margin:8px 0 14px}\n.topic #tp-message:not(:empty),.topic .tp-error{font-size:14px;color:var(--accent);margin:12px}\n.topic .tp-start{padding:34px 40px 35px;background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--active)}\n.topic .tp-start h2{margin:8px 0 12px}\n.topic .tp-start p,.topic .tp-empty p{max-width:780px;color:var(--text)}\n.topic .tp-examples{margin-top:26px;gap:8px 14px;flex-wrap:wrap}\n.topic .tp-examples button{white-space:normal;text-align:left}\n.topic .tp-examples span{margin-left:10px}\n.topic .tp-label{font:14px/1.6 var(--sans);color:var(--accent);letter-spacing:.07em}\n.topic .tp-mast{\n  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px;\n  padding:24px clamp(24px,2.55vw,42px);background:#10383a;border-radius:7px;color:#fff;\n}\n.topic .tp-mast h2{font:700 clamp(25px,2.24vw,36px)/1.5 var(--serif);margin:3px 0 6px;text-wrap:balance;overflow-wrap:anywhere}\n.topic .tp-mast .tp-label{color:#ffd99e}\n.topic .tp-lead{grid-column:1/-1;border-top:1px solid #ffffff42;padding-top:14px;display:flex;gap:16px;align-items:baseline;line-height:1.8}\n.topic .tp-lead span,.topic .tp-lead a{color:#ffddae;font-size:13px;white-space:nowrap}\n.topic .tp-lead q{flex:1;quotes:\"“\" \"”\";overflow-wrap:anywhere}\n.topic .tp-lead a{color:#dbefed}\n.topic .tp-mast p{font-size:14px;color:#d2e4e0}\n.topic .tp-stats{gap:0}\n.topic .tp-stats div{min-width:98px;padding:1px clamp(13px,1.4vw,22px);border-left:1px solid #577577}\n.topic .tp-stats div:last-child{padding-right:0}\n.topic .tp-stats b{display:block;font:36px/1.3 Georgia,serif;color:#ffdfae}\n.topic .tp-stats small{display:block;color:#e1efec;font-size:13px;white-space:nowrap}\n.topic details summary{color:var(--active);font-size:14px;cursor:pointer}\n.topic .tp-provenance{margin:12px 0 10px}\n.topic .tp-utils{display:flex;align-items:baseline;gap:12px}\n.topic .tp-utils>div{flex:1}\n.topic .tp-utils button{border:0;background:none;padding:4px 6px;min-height:32px}\n.topic .tp-utils button:first-of-type:not(:last-child){color:var(--accent)}\n.topic .tp-review,.topic .tp-add{scroll-margin-top:70px}\n.topic .tp-provenance summary{font-size:13px;color:var(--soft)}\n.topic .tp-provenance>div{display:grid;grid-template-columns:1.2fr 1fr 180px;border-bottom:1px solid var(--line);font-size:14px;padding:7px 10px}\n.topic .tp-provenance time{text-align:right}\n.topic .tp-notice{justify-content:space-between;font-size:14px;color:var(--accent);gap:5px}\n.topic .tp-notice button{margin-left:auto;background:none;border:none;padding:0;min-height:20px}\n.topic .tp-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));margin:15px 0 25px;\n  background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:21px 0}\n.topic .tp-picks section{padding:0 clamp(18px,1.7vw,28px);display:flex;flex-direction:column}\n.topic .tp-picks section+section{border-left:1px solid var(--line)}\n.topic .tp-picks small{color:var(--accent);font-size:13px;font-weight:600}\n.topic .tp-picks h4{margin:7px 0 11px;font-size:18px;line-height:1.6;flex:1}\n.topic h4 a{color:var(--ink)}\n.topic .tp-rule{justify-content:space-between;gap:18px;margin:17px 0 12px}\n.topic .tp-rule strong{font:700 21px var(--serif)}\n.topic .tp-tools{flex-wrap:wrap;gap:12px 9px;font-size:14px}\n.topic .tp-tabs{margin-right:auto;gap:4px;flex-wrap:wrap}\n.topic .tp-tabs button{border:0;padding:8px clamp(6px,.62vw,10px);background:none;min-height:36px}\n.topic .tp-tabs button:hover{background:var(--paper)}\n.topic .tp-tabs button[aria-pressed=true]{background:var(--fog);box-shadow:inset 0 -2px currentColor;font-weight:650}\n.topic .tp-tabs span{font:12px var(--sans);margin-left:3px}\n.topic .tp-controls{gap:10px;margin:13px 0;flex-wrap:wrap}\n.topic .tp-controls input{width:300px}\n.topic .tp-controls span{margin-left:auto}\n.topic #tp-reset{background:none;border-color:transparent}\n.topic .tp-row{display:grid;grid-template-columns:115px minmax(0,1fr) auto;gap:22px;position:relative;\n  border-top:1px solid var(--line);padding:19px 4px 19px 0;align-items:start;break-inside:avoid}\n.topic .tp-row time{color:var(--ink);font-size:15px}\n.topic .tp-row time small{display:block;font-size:13px;color:var(--soft);margin-top:5px}\n.topic .tp-row h4{margin-top:5px}\n.topic .tp-main{position:relative;border-left:1px solid var(--line);padding-left:22px}\n.topic .tp-main:before{content:\"\";display:block;position:absolute;top:7px;left:-4px;width:7px;height:7px;background:var(--active);border-radius:50%}\n.topic .tp-info b{color:var(--accent);margin-right:14px}\n.topic .tp-row p{margin-top:7px;line-height:1.75;font-size:14px;color:var(--text);overflow-wrap:anywhere;white-space:pre-wrap}\n.topic .tp-row p strong{font-weight:500;color:var(--soft)}\n.topic .tp-remove{border:0;background:none;font-size:13px;color:var(--soft)}\n.topic .tp-review,.topic .tp-add{margin:15px 0;background:var(--paper);padding:13px 20px;border:1px solid var(--line);border-radius:6px}\n.topic .tp-review>div{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);gap:20px}\n.topic .tp-review>div span{font-size:13px;color:var(--soft)}\n.topic .tp-review>div a{font-size:15px}\n.topic .tp-fields{display:grid;grid-template-columns:1fr 180px 170px;gap:13px 20px;margin-bottom:10px}\n.topic .tp-fields label{display:flex;flex-direction:column;gap:6px;font-size:14px}\n.topic .tp-wide{grid-column:1/-1}\n.topic .tp-external{flex-wrap:wrap;font-size:14px;color:var(--text);gap:8px 20px}\n.topic .tp-external small{margin-left:auto;color:var(--soft)}\n.topic .tp-empty{margin:15px 0;padding:30px;background:var(--paper);border-left:3px solid var(--accent)}\n.topic .tp-empty h3{margin-bottom:8px}\n.topic .tp-url{display:none}\n.topic footer{border-top:1px solid var(--line);padding:18px 0}\n@media print {\n  @page{margin:14mm}\n  body{background:#fff!important}\n  body .topic{padding:0!important;color:#122e30}\n  .topic .tp-mast{background:none;color:#162e30;padding:0 0 3mm;gap:8px}\n  .topic .tp-mast *{color:#162e30!important}\n  .topic .tp-mast h2{font-size:18pt}\n  .topic .tp-stats div{min-width:0;padding:0 10px}\n  .topic .tp-stats b{font-size:19pt}\n  .topic .tp-tools,.topic .tp-overview{display:none}\n  .topic .tp-row{break-inside:avoid;padding:2mm 0;gap:9px;grid-template-columns:27mm 1fr;line-height:1.4}\n  .topic .tp-row time{font-size:10pt}\n  .topic .tp-row .tp-main{padding:0 0 0 13px}\n  .topic .tp-url{display:block;overflow-wrap:anywhere;color:#445e60;font:7.6pt/1.4 monospace;margin-top:1mm}\n  .topic .tp-lead{padding-top:2mm;border-color:#b6c1bf}\n  .topic .tp-rule{margin:0 0 3mm}\n  .topic .tp-rule strong{font-size:13pt}\n  .topic .tp-lead,.topic .tp-lead a,.topic .tp-lead span{font-size:9pt;line-height:1.4}\n  .topic .tp-caption,.topic footer{font-size:8.5pt;line-height:1.45;padding:0;margin:1.6mm 0}\n  .topic footer{padding-top:2mm}\n  .topic .tp-info,.topic .tp-row time small,.topic .tp-info b{font-size:8.5pt;line-height:1.35}\n  .topic .tp-row h4{font-size:11pt;margin:1mm 0;line-height:1.3}\n  .topic .tp-row p{font-size:9pt;line-height:1.4;margin-top:1mm}\n}\n"
 }
 </script>
 <script src="brief.js"></script>
+<script src="topic_model.js"></script>
 <script src="reader_model.js"></script>
 <script src="reader_home.js"></script>
 <script src="reader_photos.js"></script>
 <script src="reader_article.js"></script>
+<script src="topic_document.js"></script>
+<script src="topic_view.js"></script>
 <script src="desktop.js"></script>
 <script type="module">
 // Shared entry point for the live desk and the portable desktop edition.
@@ -1894,7 +3806,8 @@ export default function mount({parentElement, data, setTriggerValue}) {
   const {records,dossiers,report,view,start,standalone} = data
   const archive = createArchive(dossiers,records,report)
   const {books,index,nodes,events,initialState} = archive
-  const controller = new AbortController()
+  root.__readerHandlers?.abort()
+  const controller = root.__readerHandlers = new AbortController()
   const signal = controller.signal
   const esc = escapeReader
   const $ = s => root.querySelector(s)
@@ -1970,6 +3883,19 @@ export default function mount({parentElement, data, setTriggerValue}) {
   function step(delta) {
     const group=nodes(state.lane)
     chooseNode(group[group.indexOf(state.event)+delta])
+  }
+  function buildTopic(recordName) {
+    const raw=(recordName || state.query).trim()
+    if (!raw) return setTriggerValue("jump",{view:"topic",name:""})
+    const p=topicPlan(raw,data.catalogue)
+    if (!p.name) {
+      if (recordName) return setTriggerValue("jump",{view:"topic",name:""})
+      $("#topicError").textContent="请输入公开的事件名称，可加上年份和地点。请勿填写网址或个人信息。"
+      return
+    }
+    const local=!!(recordName || standalone || state.localTopic)
+    setTriggerValue("jump",{view:"topic",name:p.name,terms:p.terms,local,
+      online:!local && !p.ambiguous && (!p.broad || !!p.event)})
   }
   function showHome() {
     if (!standalone && view==="compare") return setTriggerValue("jump","home")
@@ -2067,6 +3993,7 @@ export default function mount({parentElement, data, setTriggerValue}) {
         return
       }
       case "watch": return setTriggerValue("jump","watch")
+      case "topic": return buildTopic(a.localName)
       case "reports": return setTriggerValue("jump","reports")
       case "search": return setTriggerValue("jump",{view:"search",query:state.query})
       case "share": return share()
@@ -2093,6 +4020,11 @@ export default function mount({parentElement, data, setTriggerValue}) {
     $("#results").innerHTML=body()
   },{signal})
   root.addEventListener("change",e=>{
+    if (e.target.id==="topicOnline") {
+      state.localTopic=!e.target.checked
+      $("#results").innerHTML=body()
+      return $("#topicOnline").focus()
+    }
     if (!e.target.matches("select[data-slot]")) return
     const slot=e.target.dataset.slot, key=e.target.value
     if (books.has(key) && key!==(slot==="0"?state.second:state.first)) {
@@ -2102,6 +4034,10 @@ export default function mount({parentElement, data, setTriggerValue}) {
   },{signal})
   root.addEventListener("keydown",e=>{
     if (e.isComposing) return
+    if (e.target.matches("input[type=search]") && e.key==="Enter") {
+      e.preventDefault()
+      return buildTopic()
+    }
     if (e.target.matches("input[type=search]") && e.key==="Escape") {
       e.preventDefault()
       clearSearch()

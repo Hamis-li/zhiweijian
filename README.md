@@ -6,12 +6,26 @@
 
 [![知危鉴桌面工作台，含会宁地震跟踪和郑州暴雨专题](docs/desk.png)](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/)
 
+## 输入案例名，生成一份有出处的专题
+
+在[研究首页](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/)输入 **泉州欣佳酒店坍塌**，按回车。也可以[直接打开生成专题](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?story=build)，换成 **2023年河北涿州洪水** 或其他公开事件。没有预先编写过的案例也能查。
+
+1. **确定事件。** 输入地点和发生的事，必要时补充年份。输入“四川地震”时可先点选具体事件。输入过程中只筛选本地记录，勾选「联网查找」并提交后才向央视网和中国新闻网发送检索词，同时读取应急管理部的调查目录。
+2. **核对进展。** 先看「关键进展」，再按图集、视频、调查与评估、法规与司法等分类回到原文。以长沙为例，可以对照[调查报告公布消息](https://www.mem.gov.cn/xw/bndt/202305/t20230521_451393.shtml)和后来的[一审报道](https://www.chinanews.com.cn/sh/2024/10-17/10303077.shtml)。查看媒体如何转述审判时，应把报道和裁判文书分开使用。
+3. **保存选材。** 移出误匹配，核对待选条目，按需补充公开网址。HTML 简报和 CSV 出处表都按当前筛选导出。简报可离线再筛选、打印。更换案例前请先保存，个人摘记不会自动写入仓库。
+
+[![按名称生成的长沙自建房倒塌专题，包含新闻摘录、现场图集、调查与司法报道](docs/topic.png)](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?story=build)
+
+截图是一次检索的结果，来源可用性和返回条数会变化。查询只覆盖部分公开栏目。事件日期与报道日期分别标识，影像请在原发布页查看。请勿输入个人信息。[查看匹配与核对规则](docs/案例专题生成.md)
+
 ## 不联网也能展示
 
 - **从 GitHub 下载**　[下载项目 ZIP](https://github.com/Hamis-li/zhiweijian/archive/refs/heads/main.zip)，完整解压后双击 `streamlit/zhiweijian/desktop.html`。保留文件旁的 `art` 目录、脚本和样式表。可在电脑浏览器直接阅读，无需安装 Python。
-- **从 Streamlit 下载**　在研究首页点击侧栏「下载离线演示」，得到约 4.8 MB 的单个 HTML 文件。可带到另一台电脑单独打开。
+- **从 Streamlit 下载**　在研究首页点击侧栏「下载离线演示」，得到约 4.9 MB 的单个 HTML 文件。可带到另一台电脑单独打开。
 
 两个版本都可以检索 71 条编纂记录、阅读 6 篇专题、放大现场影像和会宁烈度图、查看 12 条会宁地震摘编、筛选 4 份调查报告出处和导出双案简报。文件内没有个人待审记录。离线版不会刷新，也没有内置外站的全文、视频或 PDF，打开原站、在线图层和最新通报需要网络。
+
+离线阅读版也有「生成案例专题」。可以从内置资料及 41 条历史调查和评估报告索引中查找，或补充公开链接。要查询新报道，请回到联网版。
 
 ## 两种读法
 
@@ -80,6 +94,7 @@
 
 | 入口 | 可操作的内容 |
 | --- | --- |
+| [按名称生成专题](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?story=build) | 输入公开事件名称，核对报道、影像和调查材料，下载所选资料的 HTML 简报或 CSV 出处表 |
 | [双案对照](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?case=zhouqu-2010&compare=jishishan-2023) | 从 6 篇专题中选择两篇，比较经过和来源，导出可打印的 HTML 简报。专题、影像和时间节点可生成单独的公开链接 |
 | 案例检索 | 按地名、灾种、日期或编号检索 71 条编纂记录。搜索“舟曲”可以核对同一事件的两条出处 |
 | [调查报告](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?story=reports) | 按地点、类型或发布年份过滤应急管理部目录，下载带原始链接的 CSV |

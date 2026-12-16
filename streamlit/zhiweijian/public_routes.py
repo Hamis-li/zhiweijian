@@ -26,7 +26,7 @@ def entry_route(params):
         return {"next_module": "材料工作台"}
     if set(args) == {"story"}:
         view = {"huining-2026": "会宁地震", "reports": "调查报告", "updates": "通报与报道",
-                "search": "查其他事件"}.get(args["story"])
+                "search": "查其他事件", "build": "生成专题"}.get(args["story"])
         return {"next_module": "事件跟踪", "watch_entry": view} if view else {}
     key = args.get("case")
     if key not in BOOKS:

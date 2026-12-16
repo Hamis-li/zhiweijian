@@ -11,7 +11,7 @@ from studio import MARK
 from watch_sources import APP, FEEDS, REPORTS, editorial_rows
 from watch_ui import event_digest, event_header
 
-STYLES = ("reader.css", "watch.css", "desktop.css")
+STYLES = ("reader.css", "watch.css", "desktop.css", "topic.css")
 
 
 def _read(name):
@@ -27,7 +27,7 @@ def _payload(asset):
     data = public_data(asset=asset)
     data["photos"]["collection"] = {key: asset(name) for key, name in EXTRAS.items()}
     stories, notes = editorial_rows()
-    data.update(standalone=True, stories=stories, reports=REPORTS, notes=notes)
+    data.update(standalone=True, stories=stories, reports=REPORTS, notes=notes, topicCss=_read("topic.css"))
     return json.dumps(data, ensure_ascii=False, indent=1, allow_nan=False).replace("<", r"\u003c")
 
 
@@ -48,7 +48,7 @@ def render_desktop(*, linked):
             styles.append("<style>\n" + _read(name).strip() + "\n</style>")
     # Local file URLs cannot import external ES modules in most browsers.
     parts = []
-    for name in (*READER_SCRIPTS[:-1], "desktop.js"):
+    for name in (*READER_SCRIPTS[:-1], "topic_document.js", "topic_view.js", "desktop.js"):
         if linked:
             parts.append(f'<script src="{name}"></script>')
         else:

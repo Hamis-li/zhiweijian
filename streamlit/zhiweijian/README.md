@@ -2,7 +2,13 @@
 
 [进入演示](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/) · [查看设计](../../docs/产品顶层设计.md) · [代码结构](../../docs/ARCHITECTURE.md) · [资料与影像](../../docs/资料与影像.md)
 
-## 先试三件事
+## 按名称整理新案例
+
+在首页输入“泉州欣佳酒店坍塌”并按回车，或进入[事件跟踪 → 生成专题](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?story=build)。用“长沙自建房倒塌”测试关键进展、图集、调查与司法报道。再输入“2010年新余火灾”，检查有无串入 2024 年的临街店铺火灾。缺少相关资料时可以手动添加公开链接，原文题名、类别和日期可自行填写。
+
+取消「联网查找」只查站内资料。勾选并提交后，检索词会交给央视网和中国新闻网，服务器另查应急管理部的目录。原文链接、去留选择、补充资料及导出均在浏览器中处理。换案和关闭页面前请先下载所需内容。[资料规则与边界](../../docs/案例专题生成.md)
+
+## 另外三种读法
 
 1. 打开[会宁地震](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?story=huining-2026)，对照国内测定、USGS 图件和现场图集。切换到「通报与报道」查看三处来源各自的读取状态，下载跟踪简报或出处 CSV。打开简报的「图集」筛选，输入“柳家岔村 航拍”，可打印当前结果。跟踪简报只保存当时的标题与公开摘编。原图、视频和后续更新需联网查阅。
 2. 打开[郑州暴雨照片](https://zhiweijian-4htwmwawbylnwo4jdnfuvn.streamlit.app/?case=zhengzhou-2021&section=photos)，放大街面影像，点「回到这条观测记录」并核对原文页码。17 时记录按雨量时段结束时间排列。按方向键查看相邻事件，留意下一条的约时标识。
@@ -69,7 +75,7 @@ python -m streamlit run streamlit/zhiweijian/app.py
 
 ```bash
 python -m unittest discover -s streamlit/zhiweijian -v
-node --test streamlit/zhiweijian/test_brief.cjs streamlit/zhiweijian/test_reader.cjs
+node --test streamlit/zhiweijian/test_brief.cjs streamlit/zhiweijian/test_reader.cjs streamlit/zhiweijian/test_topic.cjs
 ```
 
 首次访问或上游停服时，专题、图片、案例检索、摘编和历史样本仍可用。动态栏目会提示读取失败或最近成功时间。在线图层、站外原文、天气和新闻检索依赖各自的网络服务。详见[运行与部署](../../GIT_PUSH.md)。
